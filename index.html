@@ -625,7 +625,14 @@ function timerTick(){
   timerLabel();
 }
 $('play').onclick=()=>playing?stop():start();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&playing&&ac){ac.resume().catch(()=>{});keepAwake(true)}});
+/* keep playing when other apps or videos take the sound: resume as soon as the phone allows */
+function revive(){if(!playing||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(unlockEl&&unlockEl.paused){const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}}
+setInterval(revive,1500);
+['visibilitychange','focus','pageshow','pointerdown','touchend'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{revive();if(!document.hidden&&playing)keepAwake(true)},{passive:true}));
+const _build=build;build=function(){_build();ac.onstatechange=()=>{if(playing&&ac.state!=='running')setTimeout(revive,300)}};
+const _unlock=unlock;unlock=function(){_unlock();if(unlockEl&&!unlockEl._rv){unlockEl._rv=1;unlockEl.addEventListener('pause',()=>{if(playing)setTimeout(revive,300)})}};
+if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'물소리 잠',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  navigator.mediaSession.setActionHandler('play',()=>{if(!playing)start();else revive()});navigator.mediaSession.setActionHandler('pause',()=>{if(playing)stop()})}catch(e){}}
 window.__mulsori={get ac(){return ac},get ch(){return ch},get master(){return master}};
 
 /* ---------- Scene ---------- */
