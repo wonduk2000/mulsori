@@ -48,6 +48,13 @@ h1{font:700 26px/1.05 "Gowun Batang",serif;letter-spacing:-.02em;margin:0}
 @keyframes zz{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
 .pop{position:absolute;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top,0px));background:#0e1b29f2;border:1px solid var(--line);border-radius:16px;padding:12px;z-index:3}
 .pop h3{margin:0 0 8px;font-size:15px}
+.pop{max-height:calc(100% - 80px);overflow-y:auto}
+.bgg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.bgt{position:relative;aspect-ratio:1;border-radius:10px;border:2px solid transparent;padding:0;overflow:hidden;background:#0a1420}
+.bgt img{width:100%;height:100%;object-fit:cover;display:block}
+.bgt span{position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:1.2;padding:8px 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(#0000,#000c);color:#fff}
+.bgt[aria-pressed=true]{border-color:var(--moon)}
+.pop .sw{margin-top:10px;font-size:14px}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;background:#0e1b29f0;border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:14px;z-index:4;white-space:nowrap}
 .sheet{background:var(--sheet);border-top:1px solid var(--line);border-radius:20px 20px 0 0;margin-top:-16px;position:relative;z-index:2;padding:10px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:grid;gap:10px;align-content:start}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:12px;padding:3px}
@@ -191,6 +198,7 @@ const S=[
  {id:'dog',g:'pet',sh:'강아지',nm:'강아지',ds:'새근새근 자는 숨소리'}];
 const SM=Object.fromEntries(S.map(s=>[s.id,s]));
 const TABS=[['water','물소리'],['calm','음파·피아노'],['pet','동물'],['mine','내 조합']];
+const RBG=[['rain1','밤거리'],['rain2','우산'],['rain3','숲길'],['rain4','호수'],['rain5','처마'],['rain6','바다'],['rain7','비구름'],['rain8','정류장'],['rain9','연잎'],['rain10','천둥']];
 const BGS=[['night','밤 창가'],['glass','비 내리는 유리창'],['forest','숲속'],['sea','밤바다'],['attic','다락방'],['photo','내 사진']];
 const DIMS=[0,10,30,60];
 
@@ -239,7 +247,7 @@ const NIGHT=[
  {min:30,nm:'잠들기 흐름 3단계 · 잔잔한 밤바다',v:{waves:50,noise:25},o:{waves:'calm',noise:'brown'},bg:'sea'},
  {min:45,nm:'잠들기 흐름 4단계 · 깊은 잠 소리',v:{noise:38,rain:22,beat:12},o:{noise:'brown',rain:'drizzle',beat:'delta'},bg:'night'}];
 const FLOWS=[[0,'끄기'],[10,'10분마다'],[20,'20분마다'],[30,'30분마다'],['night','잠들기 흐름']];
-const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',fav:[],auto:true,day:'',flow:0};
+const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
 let st=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('mulsori')||'null');if(s&&s.v)st={...st,...s,o:{...DEF.o,...(s.o||{})},o2:{...DEF.o2,...(s.o2||{})},sel:{...DEF.sel,...(s.sel||{})}}}catch(e){}
 if(!Array.isArray(st.fav))st.fav=[];if(!TABS.some(t=>t[0]===st.tab))st.tab='water';if(!DIMS.includes(st.dim))st.dim=60;
@@ -294,7 +302,8 @@ function renderMine(){const m=mixFor(todayKey());
    <h3>추천 조합</h3><div class="hs wrapc">${PRE.map((p,i)=>`<button class="opt" data-pre="${i}">${p.nm}</button>`).join('')}</div>`;
   $('m-auto').onchange=e=>{st.auto=e.target.checked;save()}}
 function renderPets(){$('pets').innerHTML=S.filter(s=>s.g==='pet'&&st.v[s.id]>0).map(s=>`<div class="pet" id="pet-${s.id}"><svg viewBox="0 0 100 80">${PET[s.id]}</svg></div>`).join('')}
-function renderBg(){$('bglist').innerHTML=BGS.map(b=>`<button class="opt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}">${b[1]}</button>`).join('')}
+function renderBg(){$('bglist').innerHTML=`<div class="bgg">${RBG.map(b=>`<button class="bgt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}"><img src="bg/${b[0]}.jpg" alt="" loading="lazy"><span>${b[1]}</span></button>`).join('')}</div><div class="hs wrapc">${BGS.map(b=>`<button class="opt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}">${b[1]}</button>`).join('')}</div><label class="sw"><input type="checkbox" id="bg-daily" ${st.bgDaily?'checked':''}>하루에 한 번, 처음 열 때 비 사진 랜덤으로 바꾸기</label>`;
+  $('bg-daily').onchange=e=>{st.bgDaily=e.target.checked;save()}}
 function light(){
   document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',st.v[t.dataset.id]>0));
   const on=S.filter(s=>st.v[s.id]>0).map(s=>s.id==='piano'?'♪ '+PIECES[st.piece].nm:s.o?s.o.find(o=>o[0]===st.o[s.id])[1]:s.nm);
@@ -307,7 +316,7 @@ function paint(){renderTabs();const mine=st.tab==='mine';$('pane').hidden=mine;$
   if(mine)renderMine();else{renderGrid();renderDetail()}renderPets();renderBg();light()}
 const turnOn=id=>{if(!(st.v[id]>0))st.v[id]=last[id]||50};
 let applyTC=.4;
-function applyMix(m,msg,slow){applyTC=slow?4:.4;st.v={...m.v};Object.assign(st.o,m.o||{});Object.assign(st.o2,m.o2||{});if(m.piece!=null)st.piece=m.piece;if(m.bg&&(m.bg!=='photo'||photoImg))st.bg=m.bg;
+function applyMix(m,msg,slow){applyTC=slow?4:.4;st.v={...m.v};Object.assign(st.o,m.o||{});Object.assign(st.o2,m.o2||{});if(m.piece!=null)st.piece=m.piece;if(m.bg&&!st.bgDaily&&(m.bg!=='photo'||photoImg))st.bg=m.bg;
   paint();S.forEach(s=>setOpt(s.id));if(ac&&ch.piano&&m.v.piano)loadPiece(ch.piano,st.piece,ac.currentTime+.4);applyTC=.4;if(msg)toast(msg)}
 function saveFav(nm){nm=(nm||'').trim()||`내 조합 ${st.fav.length+1}`;if(!S.some(s=>st.v[s.id]>0)){toast('켜진 소리가 없어요');return}
   st.fav.unshift({nm,v:{...st.v},o:{...st.o},o2:{...st.o2},piece:st.piece,bg:st.bg});st.fav=st.fav.slice(0,20);save();toast(`'${nm}' 저장했어요`);if(st.tab==='mine')renderMine()}
@@ -634,7 +643,7 @@ const rainAmt=()=>lvl('rain')*.6+lvl('shower')*.8*vis.shower+lvl('heavy')*1.6+lv
 function sky(c0,c1){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,c0);g.addColorStop(1,c1);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
 function moon(x,y,a){const mr=Math.min(W,H)*.07;cx.save();cx.beginPath();cx.rect(0,0,W,H);cx.arc(x+mr*.43,y-mr*.3,mr*.93,0,7);cx.clip('evenodd');cx.globalAlpha=a;cx.fillStyle='#f0cf7c';cx.beginPath();cx.arc(x,y,mr,0,7);cx.fill();cx.restore()}
 function clouds(t,a){if(a<=0)return;cx.fillStyle='#1b2d40';cx.globalAlpha=Math.min(.85,a);for(let i=0;i<6;i++){const x=((i*.21+t*.000004)%1.3-.15)*W;cx.beginPath();cx.ellipse(x,H*.06,W*.18,H*.12,0,0,7);cx.fill()}cx.globalAlpha=1}
-function streaks(t,ground,play,alpha=.55){const ra=rainAmt(),want=Math.round(ra*160);while(P.length<want)P.push([Math.random()*W,Math.random()*H,.6+Math.random()*.6]);P.length=Math.min(P.length,want);
+function streaks(t,ground,play,alpha=.55,min=0){const ra=Math.max(min,rainAmt()),want=Math.round(ra*160);while(P.length<want)P.push([Math.random()*W,Math.random()*H,.6+Math.random()*.6]);P.length=Math.min(P.length,want);
   cx.strokeStyle=`rgba(170,205,230,${alpha})`;cx.lineWidth=1;cx.beginPath();const len=8+lvl('heavy')*14,sp=(6+lvl('heavy')*8)*play;
   P.forEach(p=>{cx.moveTo(p[0],p[1]);cx.lineTo(p[0]-1.5,p[1]+len*p[2]);p[1]+=sp*p[2];p[0]-=.3*play;
     if(p[1]>ground+Math.random()*H*.2){if(play>.5&&Math.random()<.15)rip.push([p[0],p[1],0]);p[1]=-20;p[0]=Math.random()*W}});cx.stroke();
@@ -712,11 +721,40 @@ function drawGlass(t,play,dt){glassSetup();
     const gr=cx.createRadialGradient(d.x-r*.3,d.y-r*.4,r*.05,d.x,d.y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.25,'rgba(255,255,255,0)');gr.addColorStop(.8,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.4)');
     cx.fillStyle=gr;cx.beginPath();cx.ellipse(d.x,d.y,r*.9,r,0,0,7);cx.fill()})}
 
+/* rain photo backgrounds: painted still + live rain, ripples, mist, drips, lightning */
+const RCFG={rain1:{w:[.64,1],sl:.12,d:1},rain2:{w:[.79,1],sl:.1,d:1},rain3:{w:[.74,1],sl:.05,d:1,m:[.45,.62,.8]},rain4:{w:[.39,1],sl:.04,d:.9,rr:3,m:[.3]},
+ rain5:{w:[.93,1],sl:.06,d:.7,dr:1},rain6:{w:[.55,.9],sl:.18,d:1.3,m:[.45,.55]},rain7:{w:[2,2],sl:.08,d:1,m:[.3,.48,.62,.75]},rain8:{w:[.74,1],sl:.1,d:1},
+ rain9:{w:[.3,1],sl:.05,d:.8,rr:.6},rain10:{w:[2,2],sl:.15,d:1.1,fl:1,m:[.6]}};
+const RI={};let RIc=null,RIk='',RX={k:1,ox:0,oy:0,iw:1,ih:1},RP=[],RR=[],RD=[],RF={t:0,next:0},MIST=null;
+function rainImg(id){if(!RI[id]){const im=new Image();RI[id]=im;im.onload=()=>{RIk=''};im.src='bg/'+id+'.jpg'}return RI[id]}
+const ry=f=>RX.oy+f*RX.ih*RX.k;
+function mistSprite(){if(MIST)return MIST;MIST=mkc(512,128);const g=MIST.getContext('2d'),gr=g.createRadialGradient(256,64,0,256,64,256);gr.addColorStop(0,'rgba(215,225,232,.55)');gr.addColorStop(1,'rgba(215,225,232,0)');g.setTransform(1,0,0,.25,0,48);g.fillStyle=gr;g.fillRect(0,0,512,512);return MIST}
+function drawRainPhoto(t,play,dt){const id=st.bg,im=rainImg(id),C=RCFG[id]||{w:[2,2],sl:.1,d:1};if(!(im.complete&&im.naturalWidth)){drawNight(t,play);return}
+  const key=id+W+'x'+H;if(RIk!==key){RIk=key;RIc=mkc(W*1.08,H*1.08);const k=Math.max(RIc.width/im.width,RIc.height/im.height);RX={k,iw:im.width,ih:im.height,ox:(RIc.width-im.width*k)/2,oy:(RIc.height-im.height*k)/2};cover(RIc.getContext('2d'),im,RIc.width,RIc.height);RP=[];RR=[];RD=[]}
+  const pk=still?0:t*.00004,dx=(Math.sin(pk)*.5+.5)*(RIc.width-W),dy=(Math.cos(pk*.7)*.5+.5)*(RIc.height-H);
+  cx.drawImage(RIc,-dx,-dy);const sp=play;
+  /* drifting mist bands */
+  if(C.m){const ms=mistSprite();C.m.forEach((f,i)=>{const y=ry(f)-dy,w=W*1.6,h=H*.22;for(let j=0;j<2;j++){const x=((t*.000012*(i%2?1:-1)*(1+i*.3)+j*.8+i*.37)%1.6+1.6)%1.6*W-W*.8;cx.globalAlpha=.55;cx.drawImage(ms,x,y-h/2,w,h)}});cx.globalAlpha=1}
+  /* ripples on water */
+  const w0=ry(C.w[0])-dy,w1=Math.min(H,ry(C.w[1])-dy);
+  if(w0<H){const n=(C.rr||1)*(8+12*Math.max(.3,rainAmt()))*dt*sp*W/400;for(let i=0;i<n;i++)if(Math.random()<n-i){const y=w0+Math.random()*(w1-w0),pr=.35+1.4*(y-w0)/Math.max(1,H-w0);RR.push([Math.random()*W,y,0,pr])}
+    cx.lineWidth=1.2;RR=RR.filter(r=>{r[2]+=dt*1.6;const a=(1-r[2])*.5;if(a<=0)return false;const R0=r[2]*18*r[3]*(W/400);cx.strokeStyle=`rgba(215,232,245,${a})`;cx.beginPath();cx.ellipse(r[0],r[1],R0,R0*.28,0,0,7);cx.stroke();if(r[2]>.25){cx.strokeStyle=`rgba(215,232,245,${a*.5})`;cx.beginPath();cx.ellipse(r[0],r[1],R0*.55,R0*.15,0,0,7);cx.stroke()}return true})}
+  /* eave drips (hanok) */
+  if(C.dr){const sx=46*RX.k;if(!RD.length)for(let x=RX.ox-20*RX.k;x<RIc.width;x+=sx)RD.push({x,y:0,v:0,wait:Math.random()*2});const eave=fx=>RX.oy+(1500*.08+(1500*.22-1500*.08)*(1-Math.pow((fx-600)/660,2))*.97+16)*RX.k;
+    cx.fillStyle='rgba(215,230,245,.85)';RD.forEach(d=>{const x=d.x-dx,top=eave((d.x-RX.ox)/RX.k)-dy;if(d.wait>0){d.wait-=dt*sp;cx.beginPath();cx.ellipse(x,top+3,2.2,3,0,0,7);cx.fill();return}
+      d.v+=900*dt*sp;d.y+=d.v*dt*sp;const y=top+d.y;cx.beginPath();cx.ellipse(x,y,1.8,5,0,0,7);cx.fill();if(y>H*.95){RR.push([x,Math.min(H-4,y),0,1.2]);d.y=0;d.v=0;d.wait=.2+Math.random()*1.5}})}
+  /* falling rain, two depths */
+  const want=Math.round((C.d||1)*(90+160*Math.min(1.5,rainAmt()))*W/400);while(RP.length<want){const near=Math.random()<.25;RP.push([Math.random()*W,Math.random()*H,near?1:0,.7+Math.random()*.6])}RP.length=Math.min(RP.length,want);
+  [0,1].forEach(L=>{cx.strokeStyle=L?'rgba(215,230,245,.42)':'rgba(200,220,240,.26)';cx.lineWidth=L?1.6:1;cx.beginPath();const len=(L?34:16)*(H/700),v=(L?1500:900)*(H/700)*dt*sp;
+    RP.forEach(p=>{if(p[2]!==L)return;const l=len*p[3];cx.moveTo(p[0],p[1]);cx.lineTo(p[0]-l*C.sl,p[1]+l);p[1]+=v*p[3];p[0]-=v*p[3]*C.sl;if(p[1]>H){p[1]=-l-Math.random()*40;p[0]=Math.random()*(W+100)}});cx.stroke()});
+  /* lightning (thunder field) */
+  if(C.fl&&!still){if(!RF.next)RF.next=t+3000+Math.random()*5000;if(t>RF.next){RF.t=t;RF.next=t+(6000+Math.random()*12000)/Math.max(.5,play)}const k=(t-RF.t)/1000;
+    if(k<.9){const a=(k<.08?1:k<.16?.25:k<.24?.8:Math.max(0,.8-(k-.24)*1.3))*.45;cx.fillStyle=`rgba(225,220,255,${a})`;cx.fillRect(0,0,W,H)}}}
 function frame(){
   const t=performance.now(),dt=Math.min(.1,(t-lastT)/1000),play=playing?1:.35;lastT=t;
   if(dimmed||!W)return void(!dimmed&&!still&&requestAnimationFrame(frame));
   const bg=st.bg;
-  if(bg==='glass'||bg==='photo')drawGlass(t,play,dt);else if(bg==='forest')drawForest(t,play);else if(bg==='sea')drawSea(t,play);else if(bg==='attic')drawAttic(t,play);else drawNight(t,play);
+  if(bg.startsWith('rain'))drawRainPhoto(t,play,dt);else if(bg==='glass'||bg==='photo')drawGlass(t,play,dt);else if(bg==='forest')drawForest(t,play);else if(bg==='sea')drawSea(t,play);else if(bg==='attic')drawAttic(t,play);else drawNight(t,play);
   const fl=t>vis.flash?Math.max(0,1-(t-vis.flash)/700)*vis.fa:0;if(fl>0){cx.fillStyle=`rgba(210,225,255,${fl*.5})`;cx.fillRect(0,0,W,H)}
   if(lvl('piano')>0){cx.fillStyle='rgba(240,207,124,.6)';cx.font='16px serif';for(let i=0;i<3;i++){const k=((t*.00006*play+i/3)%1);cx.globalAlpha=Math.sin(k*Math.PI)*.7;cx.fillText('♪',W*(.12+i*.1)+Math.sin(k*6+i)*10,H*(.75-k*.4))}cx.globalAlpha=1}
   if(!still)requestAnimationFrame(frame);
@@ -725,6 +763,8 @@ const ro=new ResizeObserver(()=>{size();if(still)frame()});ro.observe(cv);
 
 /* boot */
 if(st.auto&&st.day!==String(todayKey())){const first=!st.day;st.day=String(todayKey());if(!first){const m=mixFor(todayKey());st.v={...m.v};Object.assign(st.o,m.o);Object.assign(st.o2,m.o2);st.piece=m.piece;st.bg=m.bg;setTimeout(()=>toast('오늘의 조합으로 바뀌었어요'),600)}}
+if(String(st.bg).startsWith('rain')&&!RBG.some(b=>b[0]===st.bg))st.bg='glass';
+if(st.bgDaily&&st.bgDay!==String(todayKey())){st.bgDay=String(todayKey());const pool=RBG.filter(b=>b[0]!==st.bg);st.bg=pool[Math.floor(Math.random()*pool.length)][0];save()}
 size();paint();frame();
 }
 </script>
