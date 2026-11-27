@@ -178,6 +178,12 @@ beat:'<path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>',
 piano:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9"/>'};
 /* cute animals, drawn here (no outside images) */
 const PET={
+whale:'<path d="M6 70q44 8 88 0" stroke="#2f5f86" stroke-width="3" fill="none" opacity=".6"/><g class="b"><path d="M10 50q4-24 40-24 30 0 36 20 2 12-10 16H24q-14 0-14-12z" fill="#4a7fb0"/><path d="M20 58q30 8 60 0" stroke="#bcd6ea" stroke-width="6" fill="none" stroke-linecap="round"/></g><path d="M84 46q8-14 14-10-4 6-6 14 6 0 6 6-8 2-14-4z" fill="#4a7fb0"/><circle cx="26" cy="44" r="3" fill="#10233a"/><path d="M40 22q0-10 6-14M40 22q-4-8-10-10" stroke="#bcd6ea" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+gull:'<path d="M8 74h84" stroke="#7a6a5a" stroke-width="4" stroke-linecap="round"/><g class="b"><ellipse cx="50" cy="50" rx="22" ry="15" fill="#f2f4f6"/></g><path d="M36 44q14-10 34 2-16 10-34-2z" fill="#9aa8b4"/><circle cx="30" cy="38" r="11" fill="#f2f4f6"/><circle cx="27" cy="36" r="2.5" fill="#1d2433"/><path d="M19 39l-10 2 10 3z" fill="#f0b030"/><path d="M70 52l14 4-12 4z" fill="#2a3440"/><path d="M46 64v10M54 64v10" stroke="#f0b030" stroke-width="2.5"/>',
+sheep:'<g class="b"><g fill="#f3efe6"><circle cx="40" cy="44" r="12"/><circle cx="54" cy="40" r="13"/><circle cx="68" cy="46" r="12"/><circle cx="46" cy="56" r="13"/><circle cx="62" cy="57" r="13"/><circle cx="76" cy="54" r="9"/></g></g><ellipse cx="26" cy="50" rx="11" ry="13" fill="#3a3230"/><path d="M16 44q-8 2-8 8 6 0 10-4zM36 44q8 2 8 8-6 0-10-4z" fill="#3a3230"/><circle cx="22" cy="48" r="2" fill="#fff"/><circle cx="30" cy="48" r="2" fill="#fff"/><path d="M44 68v8M58 68v8M68 66v10" stroke="#3a3230" stroke-width="4" stroke-linecap="round"/>',
+cow:'<g class="b"><rect x="34" y="36" width="54" height="28" rx="12" fill="#f4f1ea"/><path d="M50 38q10 6 4 16-10-2-8-14zM72 44q8 0 10 10-10 2-12-6z" fill="#2e2a28"/></g><rect x="14" y="34" width="26" height="24" rx="10" fill="#f4f1ea"/><rect x="12" y="46" width="22" height="13" rx="6" fill="#f0b6ae"/><circle cx="18" cy="52" r="1.8" fill="#5a2a24"/><circle cx="28" cy="52" r="1.8" fill="#5a2a24"/><circle cx="22" cy="41" r="2.4" fill="#1d1a18"/><circle cx="34" cy="41" r="2.4" fill="#1d1a18"/><path d="M14 34l-6-8M40 34l6-8" stroke="#d9c9a0" stroke-width="4" stroke-linecap="round"/><path d="M42 64v12M56 64v12M74 64v12M84 64v12" stroke="#f4f1ea" stroke-width="6" stroke-linecap="round"/>',
+wood:'<rect x="70" y="0" width="16" height="80" fill="#6a4a30"/><path d="M72 20h12M72 50h12" stroke="#4a3220" stroke-width="2"/><g class="b"><ellipse cx="54" cy="46" rx="14" ry="20" fill="#2a2a2e"/><path d="M48 40q6 10 0 24" stroke="#f2f2f2" stroke-width="4" fill="none" stroke-linecap="round"/></g><circle cx="58" cy="26" r="10" fill="#2a2a2e"/><path d="M52 18q6-8 12-2" fill="#d23a2a" stroke="#d23a2a" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="25" r="2.2" fill="#fff"/><path d="M66 27l8 1-8 3z" fill="#9a9a90"/><path d="M48 64l-6 12" stroke="#2a2a2e" stroke-width="4" stroke-linecap="round"/>',
+bee:'<path d="M10 74q20-10 24 0M60 74q16-12 30 0" stroke="#4a8a3a" stroke-width="3" fill="none"/><circle cx="22" cy="70" r="6" fill="#f2a0c0"/><circle cx="76" cy="70" r="6" fill="#f6e070"/><g class="b"><ellipse cx="50" cy="42" rx="22" ry="15" fill="#f3c33c"/><path d="M42 28v28M54 27v30" stroke="#2a2218" stroke-width="6"/></g><ellipse cx="44" cy="24" rx="10" ry="7" fill="#e8f4fb" opacity=".85"/><ellipse cx="58" cy="23" rx="10" ry="7" fill="#e8f4fb" opacity=".85"/><circle cx="26" cy="42" r="9" fill="#2a2218"/><circle cx="24" cy="40" r="2" fill="#fff"/><path d="M72 42l8 0" stroke="#2a2218" stroke-width="3"/>',
 cat:'<path d="M86 62c10 0 10 12-4 12H40" stroke="#e8964a" stroke-width="7" fill="none" stroke-linecap="round"/><g class="b"><ellipse cx="58" cy="56" rx="32" ry="18" fill="#f2a65a"/><path d="M50 42q4 10 0 22M62 40q4 12 0 26M74 42q4 10 0 22" stroke="#d9853b" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M14 42L16 25 27 36zM31 35L42 25 43 43z" fill="#f2a65a"/><circle cx="28" cy="51" r="18" fill="#f2a65a"/><path d="M18 51q4 3 8 0M31 51q4 3 8 0" stroke="#5a3414" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="16" cy="58" r="3" fill="#f7b8a8"/><circle cx="41" cy="58" r="3" fill="#f7b8a8"/><path d="M26 56l2.5 2.5 2.5-2.5z" fill="#c0605a"/>',
 frog:'<g class="b"><ellipse cx="50" cy="56" rx="34" ry="20" fill="#6fbf5b"/></g><ellipse class="sac" cx="50" cy="66" rx="13" ry="7" fill="#c9e6a0"/><circle cx="32" cy="34" r="12" fill="#6fbf5b"/><circle cx="68" cy="34" r="12" fill="#6fbf5b"/><circle cx="32" cy="33" r="7" fill="#fff"/><circle cx="68" cy="33" r="7" fill="#fff"/><circle cx="33" cy="34" r="4" fill="#1d2a1a"/><circle cx="67" cy="34" r="4" fill="#1d2a1a"/><path d="M38 52q12 8 24 0" stroke="#2e5a26" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="27" cy="52" r="4" fill="#f4a3a3" opacity=".8"/><circle cx="73" cy="52" r="4" fill="#f4a3a3" opacity=".8"/>',
 cricket:'<path d="M58 42q16-30 34-34M60 44q20-22 36-20" stroke="#8a7a4a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 60l-10 12M44 62l-4 12M56 60l14 12" stroke="#6a5a2a" stroke-width="3" stroke-linecap="round"/><g class="b"><ellipse cx="44" cy="54" rx="26" ry="11" fill="#7a6a3a"/><ellipse cx="40" cy="50" rx="20" ry="7" fill="#a8984e"/></g><circle cx="67" cy="49" r="9" fill="#6a5a2a"/><circle cx="70" cy="46" r="2.5" fill="#111"/>',
@@ -200,7 +206,13 @@ const S=[
  {id:'cricket',g:'pet',sh:'귀뚜라미',nm:'귀뚜라미',ds:'풀숲의 밤 노래',o:[['cricket','귀뚜라미'],['trill','풀벌레']]},
  {id:'owl',g:'pet',sh:'부엉이',nm:'부엉이',ds:'멀리서 부엉부엉'},
  {id:'bird',g:'pet',sh:'산새',nm:'산새',ds:'새벽 숲의 새소리',o:[['sparrow','참새 짹짹'],['whistle','휘파람새']]},
- {id:'dog',g:'pet',sh:'강아지',nm:'강아지',ds:'새근새근 자는 숨소리'}];
+ {id:'dog',g:'pet',sh:'강아지',nm:'강아지',ds:'새근새근 자는 숨소리'},
+ {id:'whale',g:'pet',sh:'고래',nm:'고래',ds:'깊은 바다의 고래 노래 · 실제 녹음'},
+ {id:'gull',g:'pet',sh:'갈매기',nm:'갈매기',ds:'바닷가 갈매기 · 실제 녹음'},
+ {id:'sheep',g:'pet',sh:'양',nm:'양',ds:'풀밭의 양 떼 · 실제 녹음'},
+ {id:'cow',g:'pet',sh:'소',nm:'소',ds:'한가로운 목장 · 실제 녹음'},
+ {id:'wood',g:'pet',sh:'딱따구리',nm:'딱따구리',ds:'숲속 나무 두드리는 소리 · 실제 녹음'},
+ {id:'bee',g:'pet',sh:'꿀벌',nm:'꿀벌',ds:'꽃밭의 윙윙 소리 · 실제 녹음'}];
 const SM=Object.fromEntries(S.map(s=>[s.id,s]));
 const TABS=[['water','물소리'],['calm','음파·음악'],['pet','동물'],['mine','내 조합']];
 const RBG=[['rain1','밤거리'],['rain2','우산'],['rain3','숲길'],['rain4','호수'],['rain5','처마'],['rain6','바다'],['rain7','비구름'],['rain8','정류장'],['rain9','연잎'],['rain10','천둥']];
@@ -255,7 +267,7 @@ const NIGHT=[
  {min:30,nm:'잠들기 흐름 3단계 · 잔잔한 밤바다',v:{waves:50,noise:25},o:{waves:'calm',noise:'brown'},bg:'sea'},
  {min:45,nm:'잠들기 흐름 4단계 · 깊은 잠 소리',v:{noise:38,rain:22,beat:12},o:{noise:'brown',rain:'drizzle',beat:'delta'},bg:'night'}];
 const FLOWS=[[0,'끄기'],[10,'10분마다'],[20,'20분마다'],[30,'30분마다'],['night','잠들기 흐름']];
-const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
+const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
 let st=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('mulsori')||'null');if(s&&s.v)st={...st,...s,o:{...DEF.o,...(s.o||{})},o2:{...DEF.o2,...(s.o2||{})},sel:{...DEF.sel,...(s.sel||{})},rk:{...DEF.rk,...(s.rk||{})}}}catch(e){}
 if(!Array.isArray(st.fav))st.fav=[];if(!(st.piece<PIECES.length))st.piece=0;if(st.ins!=='auto'&&!MS.INS[st.ins])st.ins='auto';if(!TABS.some(t=>t[0]===st.tab))st.tab='water';if(!DIMS.includes(st.dim))st.dim=60;
@@ -284,6 +296,7 @@ const mixLabel=m=>S.filter(s=>m.v[s.id]>0&&s.id!=='piano').map(s=>s.o&&m.o[s.id]
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
 const icon=id=>PET[id]?`<svg class="c" viewBox="0 0 100 80">${PET[id]}</svg>`:`<svg viewBox="0 0 24 24">${ICON[id]}</svg>`;
+const ch0=id=>!['whale','gull','sheep','cow','wood','bee'].includes(id);
 const optRow=(id,k,arr,cur)=>`<div class="hs">${arr.map(o=>`<button class="opt" data-id="${id}" data-k="${k}" data-v="${o[0]}" aria-pressed="${o[0]===cur}">${o[1]}</button>`).join('')}</div>`;
 const last={};let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
@@ -294,7 +307,7 @@ function renderDetail(){const s=SM[st.sel[st.tab]];if(!s){$('detail').innerHTML=
   const ds=s.id==='piano'?'지금: '+pLabel(PIECES[st.piece]):s.ds;
   $('detail').innerHTML=`<div class="dh"><b>${s.nm}</b><small>${ds}</small><button class="onoff${on?' on':''}" data-id="${s.id}">${on?'켜짐':'꺼짐'}</button></div>
    <input type="range" id="dv" min="0" max="100" value="${on?st.v[s.id]:(last[s.id]||50)}" aria-label="${s.nm} 볼륨">
-   ${s.o?optRow(s.id,'o',s.o,st.o[s.id]):''}${s.o2?optRow(s.id,'o2',s.o2,st.o2[s.id]):''}${MS.RECS[s.id]?optRow(s.id,'rk',[['rec','실제 녹음 소리'],['syn','만든 소리']],st.rk[s.id]):''}
+   ${s.o?optRow(s.id,'o',s.o,st.o[s.id]):''}${s.o2?optRow(s.id,'o2',s.o2,st.o2[s.id]):''}${MS.RECS[s.id]&&ch0(s.id)?optRow(s.id,'rk',[['rec','실제 녹음 소리'],['syn','만든 소리']],st.rk[s.id]):''}
    ${s.id==='piano'?optRow('piano','pm',[['seq','순서대로'],['one','한 곡 반복'],['shuf','무작위']],st.pm)+'<div class="sub">악기</div>'+optRow('piano','ins',[['auto','곡에 맞게'],...Object.entries(MS.INS).map(([k,v])=>[k,v.ko])],st.ins)+'<div class="sub">곡 고르기</div>'+optRow('piano','pcat',PCATS,st.pcat)+`<div class="hs wrapc plist">${PIECES.map((p,i)=>st.pcat==='all'||p.c===st.pcat?`<button class="opt pc" data-i="${i}" aria-pressed="${i===st.piece}">${i+1}. ${esc(pLabel(p))}</button>`:'').join('')}</div><div class="sub">명곡은 저작권이 끝난 곡을 간단히 편곡했어요. 잔잔한 음악과 잠잘 때 음악은 Claude가 새로 만든 곡이에요.</div>`:''}`;
   const r=$('dv');r.style.setProperty('--p',r.value+'%');
   r.oninput=e=>{st.v[s.id]=+e.target.value;r.style.setProperty('--p',r.value+'%');const b=$('detail').querySelector('.onoff');b.classList.toggle('on',st.v[s.id]>0);b.textContent=st.v[s.id]>0?'켜짐':'꺼짐';renderPets();light()};
@@ -575,6 +588,7 @@ function build(){
     c.tick=now=>{if(now<c.bn-.3)return;const t0=Math.max(now,c.bn),inh=R(1,1.4),exh=R(1.3,1.9)*(Math.random()<.08?1.8:1);
       bg.gain.setTargetAtTime(.25,t0,.25);bp.frequency.setTargetAtTime(R(750,900),t0,.2);bg.gain.setTargetAtTime(.4,t0+inh,.2);bp.frequency.setTargetAtTime(R(450,550),t0+inh,.3);bg.gain.setTargetAtTime(0,t0+inh+exh*.8,.15);
       if(Math.random()<.35){sg.gain.setTargetAtTime(.12,t0+.1,.2);sg.gain.setTargetAtTime(0,t0+inh-.1,.1)}c.bn=t0+inh+exh+R(.3,.9)}}
+  ['whale','gull','sheep','cow','wood','bee'].forEach(id=>mk(id));
   MS.recSetup(ac,master);
   S.forEach(s=>setOpt(s.id));
 }
@@ -602,7 +616,7 @@ function pianoTick(c,now,ah){
 
 function scheduler(){
   const now=ac.currentTime,la=document.hidden?1.6:.25;
-  let chg=false;for(const id in MS.REC){const was=MS.REC[id].ready,on=MS.recTick(ac,id,playing&&st.v[id]>0&&st.rk[id]==='rec');if(on!==was)chg=true}if(chg)apply();
+  let chg=false;for(const id in MS.REC){const was=MS.REC[id].ready,on=MS.recTick(ac,id,playing&&st.v[id]>0&&st.rk[id]==='rec');if(on!==was)chg=true}if(chg)apply();for(const id in MS.REC)if(MS.REC[id].ready&&SM[id]&&SM[id].g==='pet'&&Math.random()<.015)petSay(id,ac.currentTime);
   for(const id in ch){const c=ch[id];if(!c.tick)continue;if(MS.REC[id]&&MS.REC[id].ready)continue;
     if(st.v[id]>0)c.tick(now,now+la+(id==='piano'?.25:0));else if(id==='piano')c.off=true}
 }

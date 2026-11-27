@@ -142,7 +142,8 @@ for(let i=0;GEN.length<76;i++){const p=gen(i+100,'sleep');if(seen.has(p.nm))cont
 
 /* ---------- real recordings (looped with crossfade) ---------- */
 const RECS={rain:{calm:'light-rain',drizzle:['light-rain',2600,.7],window:'rain-on-window',tent:'rain-on-tent',forest:'rain-on-leaves',umbrella:'rain-on-umbrella'},
- heavy:{_:'heavy-rain'},stream:{brook:'river',valley:'waterfall'},waves:{calm:'waves',big:['waves',0,1.35],pebble:'waves'}};
+ heavy:{_:'heavy-rain'},stream:{brook:'river',valley:'waterfall'},waves:{calm:'waves',big:['waves',0,1.35],pebble:'waves'},
+ cat:{_:'cat-purring'},frog:{_:'frog'},cricket:{_:'crickets'},owl:{_:'owl'},bird:{_:'birds'},whale:{_:'whale'},gull:{_:'seagulls'},sheep:{_:'sheep'},cow:{_:'cows'},wood:{_:'woodpecker'},bee:{_:'beehive'}};
 const RB={},RL={};
 function recBuf(ac,name){if(RB[name])return RB[name];if(RL[name])return null;RL[name]=fetch(BASE+'snd/rec/'+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(b=>{RB[name]=b}).catch(()=>{RL[name]=null});return null}
 const REC={};
