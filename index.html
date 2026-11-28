@@ -681,7 +681,7 @@ function scheduler(){
 }
 function apply(){
   if(!ac)return;const now=ac.currentTime;
-  if(playing&&holdAt&&now<holdAt+60)holdGain();else{holdAt=0;master.gain.setTargetAtTime(playing?(st.mv/100)**2*.9:0,now,.3)}
+  if(playing&&holdAt&&now<holdAt+60)holdGain();else{holdAt=0;const g=master.gain,cv=g.value;g.cancelScheduledValues(now);g.setValueAtTime(cv,now);g.setTargetAtTime(playing?(st.mv/100)**2*.9:0,now,.3)}
   S.forEach(s=>{const v=((st.v[s.id]||0)/100)**1.6,r=MS.REC[s.id],rec=r&&r.ready&&st.rk[s.id]==='rec';
     ch[s.id].out.gain.setTargetAtTime(rec?0:v,now,rec?1.2:applyTC);if(r)r.g.gain.setTargetAtTime(rec?v*r.gain*RECT:0,now,rec?1.2:.5)});
 }
