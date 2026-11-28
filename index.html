@@ -338,7 +338,7 @@ function renderMine(){const m=mixFor(todayKey());
   $('m-auto').onchange=e=>{st.auto=e.target.checked;save()};
   $('al-time').onchange=e=>{st.alarm.time=e.target.value||'22:30';st.alarm.fired='';save();if(st.alarm.on){toast(`${st.alarm.time}에 시작할게요`);renderMine()}};
   $('al-phone').onclick=showGuide;
-  $('al-on').onclick=()=>{st.alarm.on=!st.alarm.on;st.alarm.fired='';save();if(st.alarm.on){alarmArm();toast(`${st.alarm.time}에 소리가 시작돼요. 앱을 켜 둔 채로 두세요`)}else{if(!playing)keepAwake(false);toast('예약을 껐어요')}renderMine()}}
+  $('al-on').onclick=()=>{st.alarm.on=!st.alarm.on;st.alarm.fired='';save();if(st.alarm.on){alarmArm();const d=nextDue();if(d-Date.now()<3*3600000)preroll(d);toast(`${st.alarm.time}에 소리가 시작돼요. 다른 앱을 써도 괜찮아요`)}else{if(!playing)keepAwake(false);toast('예약을 껐어요')}renderMine()}}
 function renderPets(){$('pets').innerHTML=S.filter(s=>s.g==='pet'&&st.v[s.id]>0).map(s=>`<div class="pet" id="pet-${s.id}"><svg viewBox="0 0 100 80">${PET[s.id]}</svg></div>`).join('')}
 function renderBg(){$('bglist').innerHTML=`<div class="bgg">${RBG.map(b=>`<button class="bgt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}"><img src="bg/${b[0]}.jpg" alt="" loading="lazy"><span>${b[1]}</span></button>`).join('')}</div><div class="hs wrapc">${BGS.map(b=>`<button class="opt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}">${b[1]}</button>`).join('')}</div><label class="sw"><input type="checkbox" id="bg-daily" ${st.bgDaily?'checked':''}>하루에 한 번, 처음 열 때 비 사진 랜덤으로 바꾸기</label>`;
   $('bg-daily').onchange=e=>{st.bgDaily=e.target.checked;save()}}
@@ -368,7 +368,7 @@ document.addEventListener('click',e=>{
   if((b=q('.onoff'))){const id=b.dataset.id;if(st.v[id]>0){last[id]=st.v[id];st.v[id]=0}else turnOn(id);renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.pc'))){st.piece=+b.dataset.i;turnOn('piano');if(ac)loadPiece(ch.piano,st.piece,ac.currentTime+.4);renderGrid();renderDetail();light();if(!playing)start();return}
   if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='dev'){st.dev=b.dataset.v;save();renderMine();return}if(k==='alw'){st.alarm.what=b.dataset.v;save();renderMine();return}
-    if(k==='alc'){const m=+b.dataset.v;if(m){st.alarm.at=Date.now()+m*60000;alarmArm();toast(`${m>=60?(m/60|0)+'시간 '+(m%60?m%60+'분 ':''):m+'분 '}뒤에 소리가 시작돼요`)}else{st.alarm.at=0;if(!playing&&!alarmWait())keepAwake(false);toast('카운트다운을 취소했어요')}save();renderMine();alLeft();return}
+    if(k==='alc'){const m=+b.dataset.v;if(m){st.alarm.at=Date.now()+m*60000;alarmArm();preroll(st.alarm.at);toast(`${m>=60?(m/60|0)+'시간 '+(m%60?m%60+'분 ':''):m+'분 '}뒤에 소리가 시작돼요`)}else{st.alarm.at=0;if(holdAt&&playing)stop();if(!playing&&!alarmWait())keepAwake(false);toast('카운트다운을 취소했어요')}save();renderMine();alLeft();return}
     if(k==='pm'||k==='ins'||k==='pcat'){st[k]=b.dataset.v;if(k==='ins'&&ch.piano&&ch.piano.P)preIns(ch.piano.P)}else{st[k][id]=b.dataset.v;turnOn(id)}
     renderGrid();renderDetail();renderPets();light();setOpt(id);if(!playing)start();return}
   if((b=q('[data-bg]'))){if(b.dataset.bg==='photo'){$('photo').click();if(!photoImg)return}st.bg=b.dataset.bg;renderBg();save();return}
@@ -681,7 +681,7 @@ function scheduler(){
 }
 function apply(){
   if(!ac)return;const now=ac.currentTime;
-  master.gain.setTargetAtTime(playing?(st.mv/100)**2*.9:0,now,.3);
+  if(playing&&holdAt&&now<holdAt+60)holdGain();else{holdAt=0;master.gain.setTargetAtTime(playing?(st.mv/100)**2*.9:0,now,.3)}
   S.forEach(s=>{const v=((st.v[s.id]||0)/100)**1.6,r=MS.REC[s.id],rec=r&&r.ready&&st.rk[s.id]==='rec';
     ch[s.id].out.gain.setTargetAtTime(rec?0:v,now,rec?1.2:applyTC);if(r)r.g.gain.setTargetAtTime(rec?v*r.gain*RECT:0,now,rec?1.2:.5)});
 }
@@ -707,10 +707,19 @@ function start(){
 function alarmWait(){return st.alarm.at>Date.now()||(!!st.alarm.on&&st.alarm.fired!==String(todayKey()))}
 function alLeft(){const el=$('al-left');if(!el)return;const l=Math.max(0,st.alarm.at-Date.now()),m=Math.floor(l/60000),s=Math.floor(l/1000)%60;el.textContent=m+'분 '+String(s).padStart(2,'0')+'초'}
 setInterval(alLeft,1000);
-function alarmFire(msg){if(playing){toast('예약 시간이에요');return}
+/* pre-roll: start the sound now at volume 0 and let the audio clock raise it at the set time,
+   so the phone treats the app as playing music and keeps it running in the background */
+let holdAt=0;
+function holdGain(){const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(n<holdAt?0:master.gain.value,n);
+  if(n<holdAt)master.gain.setValueAtTime(0,holdAt);master.gain.linearRampToValueAtTime(tg,holdAt+60)}
+function preroll(atMs){if(playing&&!holdAt)return false;if(st.alarm.what==='today')applyMix(mixFor(todayKey()),'오늘의 조합으로 예약했어요');
+  if(!ac)build();holdAt=ac.currentTime+Math.max(0,(atMs-Date.now())/1000);if(!playing)start();holdGain();
+  endAt=st.t?atMs+st.t*60000:0;$('play').textContent='⏳';return true}
+function alarmFire(msg){if(playing){if(holdAt){flowReset();toast('예약 시간이에요. 소리가 천천히 커져요');setTimeout(()=>{if(playing)$('play').textContent='❚❚'},0)}else toast('예약 시간이에요');return}
   if(st.alarm.what==='today')applyMix(mixFor(todayKey()),msg+' · 오늘의 조합');else toast(msg+'이 되어 소리를 시작해요');
   start();try{const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(0,n);master.gain.linearRampToValueAtTime(tg,n+60)}catch(e){}}
 function alarmArm(){unlock();if(!ac)build();try{ac.resume()}catch(e){}keepAwake(true);poke()}
+function nextDue(){const [h,m]=st.alarm.time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<Date.now())d.setDate(d.getDate()+1);return +d}
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function alarmCheck(){const A=st.alarm;if(A.at&&Date.now()>=A.at){const late=Date.now()-A.at;A.at=0;save();if(st.tab==='mine')renderMine();if(late<20*60000)alarmFire('카운트다운 시간');return}
   if(!A.on)return;const d=new Date(),k=String(todayKey());if(A.fired===k)return;
@@ -718,7 +727,7 @@ function alarmCheck(){const A=st.alarm;if(A.at&&Date.now()>=A.at){const late=Dat
   if(late<0||late>20*60000)return;A.fired=k;save();
   alarmFire('예약 시간')}
 setInterval(alarmCheck,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){alarmCheck();if(alarmWait()&&!playing)keepAwake(true)}});
-function stop(){playing=false;apply();try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(alarmWait());
+function stop(){if(holdAt){holdAt=0;if(st.alarm.at>Date.now()){st.alarm.at=0;save();if(st.tab==='mine')renderMine()}}playing=false;apply();try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(alarmWait());
   if(ch.piano)ch.piano.off=true;$('play').textContent='▶';$('play').setAttribute('aria-label','재생');timerLabel()}
 function timerTick(){
   if(endAt){const left=endAt-Date.now();
