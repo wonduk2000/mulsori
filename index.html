@@ -327,7 +327,7 @@ function renderMine(){const m=mixFor(todayKey());
    <button class="big" id="al-phone">📲 ${devNow()==='ios'?'아이폰 단축어로':'안드로이드 루틴으로'} 자동 실행 만들기</button>
    <div class="today" style="font-size:13px">앱을 닫아 두어도 정한 시간에 휴대폰이 물소리 화면을 열어 줘요. 화면을 한 번 누르면 소리가 시작돼요.</div>
    <div class="sub" style="font-size:13px;color:var(--dim)">또는 지금부터 몇 분 뒤에 시작</div>
-   ${optRow('al','alc',[['5','5분 뒤'],['10','10분 뒤'],['15','15분 뒤'],['20','20분 뒤'],['30','30분 뒤'],['45','45분 뒤'],['60','1시간 뒤'],['90','1시간 30분 뒤'],['0','취소']],'')}
+   ${optRow('al','alc',[['1','1분 뒤'],['3','3분 뒤'],['5','5분 뒤'],['10','10분 뒤'],['15','15분 뒤'],['20','20분 뒤'],['30','30분 뒤'],['45','45분 뒤'],['60','1시간 뒤'],['90','1시간 30분 뒤'],['0','취소']],'')}
    ${st.alarm.at>Date.now()?'<div class="today" style="color:var(--moon)">⏳ <span id="al-left"></span> 뒤에 시작해요</div>':''}
    <div class="sub" style="font-size:13px;color:var(--dim)">시작할 소리</div>
    ${optRow('al','alw',[['cur','지금 고른 소리'],['today','오늘의 조합']],st.alarm.what)}
@@ -687,7 +687,7 @@ function apply(){
 }
 function armTimer(){endAt=st.t?Date.now()+st.t*60000:0;if(ac){fade.gain.cancelScheduledValues(ac.currentTime);fade.gain.setValueAtTime(1,ac.currentTime)}}
 let unlockEl=null;
-function silentWav(){const sr=8000,n=sr/2,b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+function silentWav(sec){const sr=8000,n=Math.round(sr*(sec||.5)),b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
   for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlock(){
@@ -714,7 +714,26 @@ function holdGain(){const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.canc
   if(n<holdAt)master.gain.setValueAtTime(0,holdAt);master.gain.linearRampToValueAtTime(tg,holdAt+60)}
 function preroll(atMs){if(playing&&!holdAt)return false;if(st.alarm.what==='today')applyMix(mixFor(todayKey()),'오늘의 조합으로 예약했어요');
   if(!ac)build();holdAt=ac.currentTime+Math.max(0,(atMs-Date.now())/1000);if(!playing)start();holdGain();
-  endAt=st.t?atMs+st.t*60000:0;$('play').textContent='⏳';return true}
+  endAt=st.t?atMs+st.t*60000:0;$('play').textContent='⏳';bgArm(atMs);return true}
+/* iPhone stops Web Audio when the screen locks, but keeps a plain <audio> element playing.
+   So while waiting we also play short silent clips in an <audio> element; when the time comes
+   with the screen off, it switches to the real rain recording. */
+let bgEl=null,bgAt=0,bgMode=false;
+function bgFile(){let best=null,bv=0;for(const id in MS.RECS){const v=st.v[id]||0;if(v>bv&&st.rk[id]==='rec'){bv=v;best=id}}
+  if(!best)return 'light-rain';const R=MS.RECS[best];let e=R[st.o[best]]||R._||Object.values(R)[0];return typeof e==='string'?e:e[0]}
+function bgNext(){if(!bgEl||!bgAt)return;
+  if(Date.now()<bgAt){bgEl.src=bgSil;const p=bgEl.play();if(p&&p.catch)p.catch(()=>{});return}
+  bgAt=0;if(document.hidden&&playing){bgMode=true;try{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime)}catch(e){}
+    bgEl.src='snd/rec/'+bgFile()+'.mp3';bgEl.loop=true;const p=bgEl.play();if(p&&p.catch)p.catch(()=>{})}else bgEl.pause()}
+let bgSil='';
+function bgArm(atMs){try{if(!bgSil)bgSil=silentWav(5);if(!bgEl){bgEl=document.createElement('audio');bgEl.setAttribute('playsinline','');bgEl.preload='auto';
+    bgEl.addEventListener('ended',bgNext);bgEl.addEventListener('timeupdate',()=>{if(bgAt&&Date.now()>=bgAt)bgNext()})}
+  bgAt=atMs;bgMode=false;bgEl.loop=true;bgEl.src=bgSil;const p=bgEl.play();if(p&&p.catch)p.catch(()=>{});
+  fetch('snd/rec/'+bgFile()+'.mp3').catch(()=>{})}catch(e){}}
+function bgOff(){bgAt=0;bgMode=false;try{if(bgEl){bgEl.pause();bgEl.loop=false}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!bgMode||!playing)return;bgMode=false;
+  try{ac.resume();const n=ac.currentTime;holdAt=0;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(0,n);master.gain.linearRampToValueAtTime((st.mv/100)**2*.9,n+3)}catch(e){}
+  setTimeout(()=>{try{bgEl.pause()}catch(e){}},2500);$('play').textContent='❚❚'});
 function alarmFire(msg){if(playing){if(holdAt){flowReset();toast('예약 시간이에요. 소리가 천천히 커져요');setTimeout(()=>{if(playing)$('play').textContent='❚❚'},0)}else toast('예약 시간이에요');return}
   if(st.alarm.what==='today')applyMix(mixFor(todayKey()),msg+' · 오늘의 조합');else toast(msg+'이 되어 소리를 시작해요');
   start();try{const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(0,n);master.gain.linearRampToValueAtTime(tg,n+60)}catch(e){}}
@@ -727,7 +746,7 @@ function alarmCheck(){const A=st.alarm;if(A.at&&Date.now()>=A.at){const late=Dat
   if(late<0||late>20*60000)return;A.fired=k;save();
   alarmFire('예약 시간')}
 setInterval(alarmCheck,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){alarmCheck();if(alarmWait()&&!playing)keepAwake(true)}});
-function stop(){if(holdAt){holdAt=0;if(st.alarm.at>Date.now()){st.alarm.at=0;save();if(st.tab==='mine')renderMine()}}playing=false;apply();try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(alarmWait());
+function stop(){bgOff();if(holdAt){holdAt=0;if(st.alarm.at>Date.now()){st.alarm.at=0;save();if(st.tab==='mine')renderMine()}}playing=false;apply();try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(alarmWait());
   if(ch.piano)ch.piano.off=true;$('play').textContent='▶';$('play').setAttribute('aria-label','재생');timerLabel()}
 function timerTick(){
   if(endAt){const left=endAt-Date.now();
