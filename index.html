@@ -77,7 +77,8 @@ h1{font:700 26px/1.05 "Gowun Batang",serif;letter-spacing:-.02em;margin:0}
 .onoff.on{background:var(--water);border-color:var(--water);color:#06202e}
 .hs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .hs::-webkit-scrollbar{display:none}
-.detail{grid-auto-rows:max-content}
+.detail,.mine{grid-auto-rows:max-content}
+.mine .hs{min-height:36px}
 .detail .hs{min-height:36px}
 .plist{align-content:flex-start}
 .detail .sub{font-size:12px;color:var(--dim);margin-top:2px}
@@ -267,9 +268,9 @@ const NIGHT=[
  {min:30,nm:'잠들기 흐름 3단계 · 잔잔한 밤바다',v:{waves:50,noise:25},o:{waves:'calm',noise:'brown'},bg:'sea'},
  {min:45,nm:'잠들기 흐름 4단계 · 깊은 잠 소리',v:{noise:38,rain:22,beat:12},o:{noise:'brown',rain:'drizzle',beat:'delta'},bg:'night'}];
 const FLOWS=[[0,'끄기'],[10,'10분마다'],[20,'20분마다'],[30,'30분마다'],['night','잠들기 흐름']];
-const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
+const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',alarm:{on:false,time:'22:30',what:'cur',fired:''},bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
 let st=JSON.parse(JSON.stringify(DEF));
-try{const s=JSON.parse(localStorage.getItem('mulsori')||'null');if(s&&s.v)st={...st,...s,o:{...DEF.o,...(s.o||{})},o2:{...DEF.o2,...(s.o2||{})},sel:{...DEF.sel,...(s.sel||{})},rk:{...DEF.rk,...(s.rk||{})}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('mulsori')||'null');if(s&&s.v)st={...st,...s,o:{...DEF.o,...(s.o||{})},o2:{...DEF.o2,...(s.o2||{})},sel:{...DEF.sel,...(s.sel||{})},rk:{...DEF.rk,...(s.rk||{})},alarm:{...DEF.alarm,...(s.alarm||{})}}}catch(e){}
 if(!Array.isArray(st.fav))st.fav=[];if(!(st.piece<PIECES.length))st.piece=0;if(st.ins!=='auto'&&!MS.INS[st.ins])st.ins='auto';if(!TABS.some(t=>t[0]===st.tab))st.tab='water';if(!DIMS.includes(st.dim))st.dim=60;
 const save=()=>{try{localStorage.setItem('mulsori',JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -318,10 +319,16 @@ function renderMine(){const m=mixFor(todayKey());
    <label class="sw"><input type="checkbox" id="m-auto" ${st.auto?'checked':''}>매일 처음 열 때 오늘의 조합으로 바꾸기</label>
    <h3>듣는 동안 시간 따라 소리 바꾸기</h3><div class="hs wrapc">${FLOWS.map(f=>`<button class="opt" data-flow="${f[0]}" aria-pressed="${st.flow===f[0]}">${f[1]}</button>`).join('')}</div>
    <div class="today">${st.flow==='night'?'빗소리와 피아노로 시작해 15분마다 더 낮고 잔잔한 소리로 넘어가요.':st.flow?st.flow+'분마다 새로운 조합으로 천천히 바뀌어요.':'지금은 고른 소리 그대로 계속 들려요.'}</div>
+   <h3>⏰ 예약 시작</h3>
+   <div class="row"><input type="time" id="al-time" value="${esc(st.alarm.time)}" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 10px"><button class="${st.alarm.on?'big':'ghost'}" id="al-on">${st.alarm.on?'예약 켜짐 · 끄기':'예약 켜기'}</button></div>
+   ${optRow('al','alw',[['cur','지금 고른 소리'],['today','오늘의 조합']],st.alarm.what)}
+   <div class="today">${st.alarm.on?`${esc(st.alarm.time)}이 되면 소리가 1분 동안 천천히 커지며 시작돼요. 앱을 켜 둔 채로 두세요(화면은 어둡게 바뀌어요).`:'정한 시간에 소리가 저절로 시작돼요. 앱을 켜 둔 상태에서만 작동해요.'}</div>
    <div class="row"><input id="fname" maxlength="16" placeholder="이름 (예: 비 오는 밤)"><button class="ghost" id="m-save">저장</button></div>
    <h3>저장한 조합</h3>${st.fav.length?`<div class="hs wrapc">${st.fav.map((f,i)=>`<span class="fav"><button class="opt" data-fav="${i}">${esc(f.nm)}</button><button class="del" data-del="${i}" aria-label="${esc(f.nm)} 삭제">×</button></span>`).join('')}</div>`:'<div class="empty">아직 저장한 조합이 없어요. 위쪽 별 단추나 저장으로 지금 소리를 남겨 두세요.</div>'}
    <h3>추천 조합</h3><div class="hs wrapc">${PRE.map((p,i)=>`<button class="opt" data-pre="${i}">${p.nm}</button>`).join('')}</div><div class="today" style="margin-top:14px;font-size:12px">소리 출처: 피아노 Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · 그 밖의 악기 FluidR3 GM (MIT) · 빗소리·물소리 녹음 sounds-for-focus 모음 (MIT)</div>`;
-  $('m-auto').onchange=e=>{st.auto=e.target.checked;save()}}
+  $('m-auto').onchange=e=>{st.auto=e.target.checked;save()};
+  $('al-time').onchange=e=>{st.alarm.time=e.target.value||'22:30';st.alarm.fired='';save();if(st.alarm.on){toast(`${st.alarm.time}에 시작할게요`);renderMine()}};
+  $('al-on').onclick=()=>{st.alarm.on=!st.alarm.on;st.alarm.fired='';save();if(st.alarm.on){alarmArm();toast(`${st.alarm.time}에 소리가 시작돼요. 앱을 켜 둔 채로 두세요`)}else{if(!playing)keepAwake(false);toast('예약을 껐어요')}renderMine()}}
 function renderPets(){$('pets').innerHTML=S.filter(s=>s.g==='pet'&&st.v[s.id]>0).map(s=>`<div class="pet" id="pet-${s.id}"><svg viewBox="0 0 100 80">${PET[s.id]}</svg></div>`).join('')}
 function renderBg(){$('bglist').innerHTML=`<div class="bgg">${RBG.map(b=>`<button class="bgt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}"><img src="bg/${b[0]}.jpg" alt="" loading="lazy"><span>${b[1]}</span></button>`).join('')}</div><div class="hs wrapc">${BGS.map(b=>`<button class="opt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}">${b[1]}</button>`).join('')}</div><label class="sw"><input type="checkbox" id="bg-daily" ${st.bgDaily?'checked':''}>하루에 한 번, 처음 열 때 비 사진 랜덤으로 바꾸기</label>`;
   $('bg-daily').onchange=e=>{st.bgDaily=e.target.checked;save()}}
@@ -350,7 +357,8 @@ document.addEventListener('click',e=>{
     st.sel[st.tab]=id;renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.onoff'))){const id=b.dataset.id;if(st.v[id]>0){last[id]=st.v[id];st.v[id]=0}else turnOn(id);renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.pc'))){st.piece=+b.dataset.i;turnOn('piano');if(ac)loadPiece(ch.piano,st.piece,ac.currentTime+.4);renderGrid();renderDetail();light();if(!playing)start();return}
-  if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='pm'||k==='ins'||k==='pcat'){st[k]=b.dataset.v;if(k==='ins'&&ch.piano&&ch.piano.P)preIns(ch.piano.P)}else{st[k][id]=b.dataset.v;turnOn(id)}
+  if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='alw'){st.alarm.what=b.dataset.v;save();renderMine();return}
+    if(k==='pm'||k==='ins'||k==='pcat'){st[k]=b.dataset.v;if(k==='ins'&&ch.piano&&ch.piano.P)preIns(ch.piano.P)}else{st[k][id]=b.dataset.v;turnOn(id)}
     renderGrid();renderDetail();renderPets();light();setOpt(id);if(!playing)start();return}
   if((b=q('[data-bg]'))){if(b.dataset.bg==='photo'){$('photo').click();if(!photoImg)return}st.bg=b.dataset.bg;renderBg();save();return}
   if((b=q('[data-flow]'))){const v=b.dataset.flow;st.flow=v==='night'?'night':+v;flowReset();save();renderMine();
@@ -398,7 +406,7 @@ $('photo').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;c
 let lastTouch=Date.now(),dimmed=false,wakeLock=null;
 function poke(){lastTouch=Date.now();if(dimmed){dimmed=false;$('dim').hidden=true;lastT=performance.now();if(!still)requestAnimationFrame(frame)}}
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,poke,{passive:true,capture:true}));
-setInterval(()=>{if(playing&&st.dim&&!dimmed&&Date.now()-lastTouch>st.dim*60000){dimmed=true;$('dim').hidden=false;$('bgpop').hidden=true}},5000);
+setInterval(()=>{if((playing||st.alarm.on)&&st.dim&&!dimmed&&Date.now()-lastTouch>st.dim*60000){dimmed=true;$('dim').hidden=false;$('bgpop').hidden=true}},5000);
 async function keepAwake(on){try{if(on&&!wakeLock&&navigator.wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 
 /* ---------- Audio engine (everything synthesized live) ---------- */
@@ -644,7 +652,17 @@ function start(){
   clearInterval(tick);tick=setInterval(timerTick,1000);timerTick();keepAwake(true);poke();flowReset();flowCheck();
   $('play').textContent='❚❚';$('play').setAttribute('aria-label','정지');
 }
-function stop(){playing=false;apply();try{unlockEl&&unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(false);
+/* scheduled start: works only while the app is open */
+function alarmArm(){unlock();if(!ac)build();try{ac.resume()}catch(e){}keepAwake(true);poke()}
+function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function alarmCheck(){const A=st.alarm;if(!A.on)return;const d=new Date(),k=String(todayKey());if(A.fired===k)return;
+  const [h,m]=A.time.split(':').map(Number),due=new Date(d);due.setHours(h,m,0,0);const late=d-due;
+  if(late<0||late>20*60000)return;A.fired=k;save();
+  if(playing){toast('예약 시간이에요');return}
+  if(A.what==='today')applyMix(mixFor(todayKey()),'예약 시간 · 오늘의 조합');else toast('예약 시간이 되어 소리를 시작해요');
+  start();try{const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(0,n);master.gain.linearRampToValueAtTime(tg,n+60)}catch(e){}}
+setInterval(alarmCheck,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){alarmCheck();if(st.alarm.on&&!playing)keepAwake(true)}});
+function stop(){playing=false;apply();try{unlockEl&&unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(!!st.alarm.on&&st.alarm.fired!==String(todayKey()));
   if(ch.piano)ch.piano.off=true;$('play').textContent='▶';$('play').setAttribute('aria-label','재생');timerLabel()}
 function timerTick(){
   if(endAt){const left=endAt-Date.now();
