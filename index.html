@@ -883,5 +883,9 @@ if(st.bgDaily&&st.bgDay!==String(todayKey())){st.bgDay=String(todayKey());const 
 size();paint();frame();
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;
+navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;
+ const busy=()=>{try{return document.getElementById("play").textContent!=="▶"}catch(e){return false}};
+ if(!busy())location.reload();else{try{toast("새 버전이 준비됐어요. 소리를 멈추면 바뀌어요")}catch(e){}const iv=setInterval(()=>{if(!busy()){clearInterval(iv);location.reload()}},3000)}})}</script>
 </body></html>
