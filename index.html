@@ -128,6 +128,8 @@ h1 .logo{width:30px;height:30px;flex:none;border-radius:8px;box-shadow:0 2px 10p
 .sp-in p{margin:0;color:var(--dim)}
 .sp-today{font-size:14px;color:var(--moon);min-height:20px}
 .sp-in .big{width:100%;margin-top:10px}
+.spdev{display:flex;gap:8px;margin:14px 0 4px;width:100%}.spdev button{flex:1;white-space:nowrap;min-height:46px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px}.spdev button[aria-pressed=true]{background:#24415f;border-color:var(--moon)}
+.guide{position:fixed;inset:0;z-index:30;background:rgba(5,10,18,.94);overflow-y:auto;padding:24px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}.guide .gi{max-width:480px;margin:0 auto;display:grid;gap:12px}.guide h2{margin:0;font-size:21px}.guide ol{margin:0;padding-left:22px;display:grid;gap:9px;line-height:1.5;font-size:15px}.guide b{color:var(--moon)}.guide input{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;font-size:13px}
 .linkb{border:0;background:transparent;color:var(--dim);font-size:14px;min-height:44px;text-decoration:underline}
 @media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:100%}.sheet{border-radius:0;margin-top:0;border-top:0;border-left:1px solid var(--line);overflow-y:auto;padding-top:20px}.pets{bottom:10px}}
 @media(prefers-reduced-motion:reduce){.pet .b,.pet .z,.pet.say,.pet.say .sac{animation:none}}
@@ -160,7 +162,7 @@ h1 .logo{width:30px;height:30px;flex:none;border-radius:8px;box-shadow:0 2px 10p
     </div>
   </section>
 </div>
-<div class="splash" id="splash"><div class="sp-in"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a5c"/><stop offset="1" stop-color="#0a1420"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgbg)"/><path d="M40 11a15 15 0 1 0 12 23a12 12 0 1 1-12-23z" fill="#f0cf7c"/><path d="M23 28c-5 7-8 12-8 16a8 8 0 0 0 16 0c0-4-3-9-8-16z" fill="#6cb8dc"/><path d="M19.5 45a4 4 0 0 0 3 3.5" stroke="#e3edf4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/><path d="M45 41l-2 5M51 39l-2 5M48 48l-2 5" stroke="#9fcbe6" stroke-width="2" stroke-linecap="round"/></svg><h2>물소리 잠</h2><p>오늘 밤은 어떤 물소리로 잘까요?</p><div class="sp-today" id="sp-today"></div><button class="big" id="sp-go">소리 켜고 시작하기</button><button class="linkb" id="sp-skip">조용히 둘러보기</button></div></div>
+<div class="guide" id="guide" hidden role="dialog" aria-modal="true"><div class="gi" id="gi"></div></div><div class="splash" id="splash"><div class="sp-in"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a5c"/><stop offset="1" stop-color="#0a1420"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgbg)"/><path d="M40 11a15 15 0 1 0 12 23a12 12 0 1 1-12-23z" fill="#f0cf7c"/><path d="M23 28c-5 7-8 12-8 16a8 8 0 0 0 16 0c0-4-3-9-8-16z" fill="#6cb8dc"/><path d="M19.5 45a4 4 0 0 0 3 3.5" stroke="#e3edf4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/><path d="M45 41l-2 5M51 39l-2 5M48 48l-2 5" stroke="#9fcbe6" stroke-width="2" stroke-linecap="round"/></svg><h2>물소리 잠</h2><p>오늘 밤은 어떤 물소리로 잘까요?</p><div class="sp-today" id="sp-today"></div><div class="sp-q" id="sp-q" style="font-size:14px;color:var(--dim);margin-top:12px">어떤 휴대폰을 쓰세요?</div><div class="spdev" id="sp-dev"><button data-dev="ios">🍎 아이폰</button><button data-dev="android">🤖 안드로이드</button></div><button class="big" id="sp-go">소리 켜고 시작하기</button><button class="linkb" id="sp-skip">조용히 둘러보기</button></div></div>
 <div class="dim" id="dim" hidden>소리는 계속 나오고 있어요.<br>화면을 누르면 다시 밝아져요.</div>
 
 <script src="music.js"></script>
@@ -268,7 +270,7 @@ const NIGHT=[
  {min:30,nm:'잠들기 흐름 3단계 · 잔잔한 밤바다',v:{waves:50,noise:25},o:{waves:'calm',noise:'brown'},bg:'sea'},
  {min:45,nm:'잠들기 흐름 4단계 · 깊은 잠 소리',v:{noise:38,rain:22,beat:12},o:{noise:'brown',rain:'drizzle',beat:'delta'},bg:'night'}];
 const FLOWS=[[0,'끄기'],[10,'10분마다'],[20,'20분마다'],[30,'30분마다'],['night','잠들기 흐름']];
-const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',alarm:{on:false,time:'22:30',what:'cur',fired:'',at:0},bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
+const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',alarm:{on:false,time:'22:30',what:'cur',fired:'',at:0},bgDaily:true,bgDay:'',dev:'',fav:[],auto:true,day:'',flow:0};
 let st=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('mulsori')||'null');if(s&&s.v)st={...st,...s,o:{...DEF.o,...(s.o||{})},o2:{...DEF.o2,...(s.o2||{})},sel:{...DEF.sel,...(s.sel||{})},rk:{...DEF.rk,...(s.rk||{})},alarm:{...DEF.alarm,...(s.alarm||{})}}}catch(e){}
 if(!Array.isArray(st.fav))st.fav=[];if(!(st.piece<PIECES.length))st.piece=0;if(st.ins!=='auto'&&!MS.INS[st.ins])st.ins='auto';if(!TABS.some(t=>t[0]===st.tab))st.tab='water';if(!DIMS.includes(st.dim))st.dim=60;
@@ -321,6 +323,9 @@ function renderMine(){const m=mixFor(todayKey());
    <div class="today">${st.flow==='night'?'빗소리와 피아노로 시작해 15분마다 더 낮고 잔잔한 소리로 넘어가요.':st.flow?st.flow+'분마다 새로운 조합으로 천천히 바뀌어요.':'지금은 고른 소리 그대로 계속 들려요.'}</div>
    <h3>⏰ 예약 시작</h3>
    <div class="row"><input type="time" id="al-time" value="${esc(st.alarm.time)}" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 10px"><button class="${st.alarm.on?'big':'ghost'}" id="al-on">${st.alarm.on?'예약 켜짐 · 끄기':'예약 켜기'}</button></div>
+   ${optRow('al','dev',[['ios','🍎 아이폰'],['android','🤖 안드로이드']],devNow())}
+   <button class="big" id="al-phone">📲 ${devNow()==='ios'?'아이폰 단축어로':'안드로이드 루틴으로'} 자동 실행 만들기</button>
+   <div class="today" style="font-size:13px">앱을 닫아 두어도 정한 시간에 휴대폰이 물소리 화면을 열어 줘요. 화면을 한 번 누르면 소리가 시작돼요.</div>
    <div class="sub" style="font-size:13px;color:var(--dim)">또는 지금부터 몇 분 뒤에 시작</div>
    ${optRow('al','alc',[['5','5분 뒤'],['10','10분 뒤'],['15','15분 뒤'],['20','20분 뒤'],['30','30분 뒤'],['45','45분 뒤'],['60','1시간 뒤'],['90','1시간 30분 뒤'],['0','취소']],'')}
    ${st.alarm.at>Date.now()?'<div class="today" style="color:var(--moon)">⏳ <span id="al-left"></span> 뒤에 시작해요</div>':''}
@@ -332,6 +337,7 @@ function renderMine(){const m=mixFor(todayKey());
    <h3>추천 조합</h3><div class="hs wrapc">${PRE.map((p,i)=>`<button class="opt" data-pre="${i}">${p.nm}</button>`).join('')}</div><div class="today" style="margin-top:14px;font-size:12px">소리 출처: 피아노 Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · 그 밖의 악기 FluidR3 GM (MIT) · 빗소리·물소리 녹음 sounds-for-focus 모음 (MIT)</div>`;
   $('m-auto').onchange=e=>{st.auto=e.target.checked;save()};
   $('al-time').onchange=e=>{st.alarm.time=e.target.value||'22:30';st.alarm.fired='';save();if(st.alarm.on){toast(`${st.alarm.time}에 시작할게요`);renderMine()}};
+  $('al-phone').onclick=showGuide;
   $('al-on').onclick=()=>{st.alarm.on=!st.alarm.on;st.alarm.fired='';save();if(st.alarm.on){alarmArm();toast(`${st.alarm.time}에 소리가 시작돼요. 앱을 켜 둔 채로 두세요`)}else{if(!playing)keepAwake(false);toast('예약을 껐어요')}renderMine()}}
 function renderPets(){$('pets').innerHTML=S.filter(s=>s.g==='pet'&&st.v[s.id]>0).map(s=>`<div class="pet" id="pet-${s.id}"><svg viewBox="0 0 100 80">${PET[s.id]}</svg></div>`).join('')}
 function renderBg(){$('bglist').innerHTML=`<div class="bgg">${RBG.map(b=>`<button class="bgt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}"><img src="bg/${b[0]}.jpg" alt="" loading="lazy"><span>${b[1]}</span></button>`).join('')}</div><div class="hs wrapc">${BGS.map(b=>`<button class="opt" data-bg="${b[0]}" aria-pressed="${st.bg===b[0]}">${b[1]}</button>`).join('')}</div><label class="sw"><input type="checkbox" id="bg-daily" ${st.bgDaily?'checked':''}>하루에 한 번, 처음 열 때 비 사진 랜덤으로 바꾸기</label>`;
@@ -361,7 +367,7 @@ document.addEventListener('click',e=>{
     st.sel[st.tab]=id;renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.onoff'))){const id=b.dataset.id;if(st.v[id]>0){last[id]=st.v[id];st.v[id]=0}else turnOn(id);renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.pc'))){st.piece=+b.dataset.i;turnOn('piano');if(ac)loadPiece(ch.piano,st.piece,ac.currentTime+.4);renderGrid();renderDetail();light();if(!playing)start();return}
-  if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='alw'){st.alarm.what=b.dataset.v;save();renderMine();return}
+  if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='dev'){st.dev=b.dataset.v;save();renderMine();return}if(k==='alw'){st.alarm.what=b.dataset.v;save();renderMine();return}
     if(k==='alc'){const m=+b.dataset.v;if(m){st.alarm.at=Date.now()+m*60000;alarmArm();toast(`${m>=60?(m/60|0)+'시간 '+(m%60?m%60+'분 ':''):m+'분 '}뒤에 소리가 시작돼요`)}else{st.alarm.at=0;if(!playing&&!alarmWait())keepAwake(false);toast('카운트다운을 취소했어요')}save();renderMine();alLeft();return}
     if(k==='pm'||k==='ins'||k==='pcat'){st[k]=b.dataset.v;if(k==='ins'&&ch.piano&&ch.piano.P)preIns(ch.piano.P)}else{st[k][id]=b.dataset.v;turnOn(id)}
     renderGrid();renderDetail();renderPets();light();setOpt(id);if(!playing)start();return}
@@ -395,7 +401,47 @@ setInterval(flowCheck,5000);
 /* splash */
 {const m=mixFor(todayKey());$('sp-today').textContent='오늘의 조합: '+mixLabel(m);
  const close=()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').hidden=true,500)};
- $('sp-go').onclick=()=>{close();start()};$('sp-skip').onclick=close}
+ $('sp-go').onclick=()=>{close();start()};$('sp-skip').onclick=close;
+ const dv=()=>$('sp-dev').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev===devNow()));dv();
+ $('sp-dev').onclick=e=>{const b=e.target.closest('[data-dev]');if(!b)return;st.dev=b.dataset.dev;save();dv();if(st.tab==='mine')renderMine()};
+ /* opened by iPhone Shortcuts (?wake=1) or by an Android routine around the alarm time */
+ const U=new URLSearchParams(location.search);let wk=U.get('wake'),mx=null;
+ if(wk){try{mx=JSON.parse(decodeURIComponent(escape(atob(U.get('m')||''))))}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ else if(st.alarm.on&&st.alarm.fired!==String(todayKey())){const [h,mi]=st.alarm.time.split(':').map(Number),d=new Date(),due=new Date(d);due.setHours(h,mi,0,0);const late=d-due;if(late>=-60000&&late<15*60000){wk='1';st.alarm.fired=String(todayKey());save()}}
+ if(wk){$('sp-q').hidden=true;$('sp-dev').hidden=true;$('sp-skip').hidden=true;
+  document.querySelector('#splash h2').textContent='예약 시간이에요';document.querySelector('#splash p').textContent='화면을 누르면 물소리가 1분 동안 천천히 커지며 시작돼요';
+  $('sp-today').textContent='';const go=$('sp-go');go.textContent='🌙 눌러서 물소리 시작';go.style.minHeight='96px';go.style.fontSize='20px';
+  const fire=()=>{close();if(mx&&mx.v){if(mx.mv!=null)st.mv=mx.mv;if(mx.t!=null)st.t=mx.t;if(mx.rk)Object.assign(st.rk,mx.rk);applyMix(mx,'예약한 소리')}else if(wk==='today'||st.alarm.what==='today')applyMix(mixFor(todayKey()),'오늘의 조합');save();alarmFire('예약 시간')};
+  let fired=false;go.onclick=null;$('splash').onclick=()=>{if(fired)return;fired=true;fire()}}}
+function devNow(){return st.dev||(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document?'ios':/Android/i.test(navigator.userAgent)?'android':'ios')}
+function wakeLink(){const base=location.origin+location.pathname;if(st.alarm.what==='today')return base+'?wake=today';
+  const mx={v:st.v,o:st.o,o2:st.o2,piece:st.piece,mv:st.mv,t:st.t,rk:st.rk};return base+'?wake=1&m='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(mx)))))}
+function copyText(t){let ok=false;try{const i=$('g-link');i.focus();i.select();i.setSelectionRange(0,99999);ok=document.execCommand('copy')}catch(e){}
+  try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});ok=true}catch(e){}return ok}
+function showGuide(){const ios=devNow()==='ios',tm=st.alarm.time,L=wakeLink(),g=$('gi');
+  g.innerHTML=ios?`<h2>🍎 아이폰 단축어로 자동 실행</h2>
+   <div class="today">한 번만 만들어 두면 매일 <b>${esc(tm)}</b>에 휴대폰이 물소리 화면을 열어 줘요. 시간은 이 화면 위 예약 칸에서 먼저 바꿀 수 있어요.</div>
+   <button class="big" id="g-go">① 링크 복사하고 단축어 앱 열기</button>
+   <ol><li>단축어 앱 아래쪽 <b>자동화</b> 누르기 → 오른쪽 위 <b>+</b> (처음이면 <b>새로운 자동화</b>)</li>
+   <li><b>특정 시간</b> 누르기 → 시간을 <b>${esc(tm)}</b>, 반복은 <b>매일</b>, 아래에서 <b>즉시 실행</b> 고르기 → <b>다음</b></li>
+   <li><b>새로운 빈 자동화</b> → <b>동작 추가</b> → 위 검색창에 <b>URL 열기</b> 입력해서 누르기</li>
+   <li>파란 <b>URL</b> 글자를 누르고 꾹 눌러 <b>붙여넣기</b> → 오른쪽 위 <b>완료</b></li>
+   <li>끝! 그 시간이 되면 물소리 화면이 열려요. 화면을 <b>한 번 누르면</b> 소리가 천천히 시작돼요. (아이폰은 사람이 누르기 전엔 소리를 못 내게 막아 두었어요)</li></ol>
+   <div class="today" style="font-size:13px">지금 고른 소리가 링크에 담겨요. 소리를 바꾸면 이 버튼으로 링크를 다시 복사해서 자동화의 URL만 바꿔 주세요.</div>`
+  :`<h2>🤖 안드로이드 루틴으로 자동 실행</h2>
+   <div class="today">갤럭시 휴대폰의 <b>모드 및 루틴</b>을 써요. 먼저 크롬 메뉴(⋮)에서 <b>홈 화면에 추가</b>로 물소리 앱을 설치해 두세요. 예약 시간 <b>${esc(tm)}</b>은 자동으로 켜 둘게요.</div>
+   <ol><li>휴대폰 <b>설정</b> → <b>모드 및 루틴</b> → 아래 <b>루틴</b> → 오른쪽 위 <b>+</b></li>
+   <li><b>조건</b>(이 루틴을 실행할 조건) 누르기 → <b>시간</b> → <b>${esc(tm)}</b>, 반복 <b>매일</b> → 완료</li>
+   <li><b>실행할 동작</b> 누르기 → <b>앱</b> → <b>앱 열기</b> → <b>물소리 잠</b> 고르기 → 완료</li>
+   <li><b>저장</b> 누르고 이름을 '물소리'로 → 완료</li>
+   <li>끝! 그 시간에 앱이 열리면 화면을 <b>한 번 누르세요</b>. 소리가 천천히 시작돼요.</li></ol>
+   <div class="today" style="font-size:13px">갤럭시가 아닌 휴대폰은 이 메뉴가 없을 수 있어요. 그때는 앱을 켜 둔 채 위의 예약 기능을 써 주세요. 링크가 필요한 앱이면 아래 링크를 쓰세요.</div>`;
+  g.innerHTML+=`<input id="g-link" readonly value="${esc(L)}"><div class="row"><button class="ghost" id="g-copy" style="flex:1">링크만 복사</button><button class="ghost" id="g-x" style="flex:1">닫기</button></div>`;
+  if(!ios&&!st.alarm.on){st.alarm.on=true;st.alarm.fired='';save();renderMine()}
+  $('guide').hidden=false;$('guide').scrollTop=0;
+  $('g-x').onclick=()=>$('guide').hidden=true;
+  $('g-copy').onclick=()=>toast(copyText(L)?'링크를 복사했어요':'위 칸의 링크를 꾹 눌러 복사해 주세요');
+  if(ios)$('g-go').onclick=()=>{copyText(L);toast('링크를 복사했어요');setTimeout(()=>location.href='shortcuts://',350)}}
 
 /* photo background */
 let photoImg=null,photoVer=0;
