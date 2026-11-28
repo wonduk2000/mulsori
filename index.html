@@ -268,7 +268,7 @@ const NIGHT=[
  {min:30,nm:'잠들기 흐름 3단계 · 잔잔한 밤바다',v:{waves:50,noise:25},o:{waves:'calm',noise:'brown'},bg:'sea'},
  {min:45,nm:'잠들기 흐름 4단계 · 깊은 잠 소리',v:{noise:38,rain:22,beat:12},o:{noise:'brown',rain:'drizzle',beat:'delta'},bg:'night'}];
 const FLOWS=[[0,'끄기'],[10,'10분마다'],[20,'20분마다'],[30,'30분마다'],['night','잠들기 흐름']];
-const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',alarm:{on:false,time:'22:30',what:'cur',fired:''},bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
+const DEF={v:{rain:60,roof:35},mv:70,t:30,dim:60,o:{rain:'calm',roof:'wood',thunder:'far',stream:'brook',waves:'calm',noise:'pink',beat:'delta',cat:'purr',frog:'tree',cricket:'cricket',bird:'sparrow'},o2:{thunder:'some'},piece:0,pm:'seq',ins:'auto',pcat:'all',rk:{rain:'rec',heavy:'rec',stream:'rec',waves:'rec',cat:'rec',frog:'rec',cricket:'rec',owl:'rec',bird:'rec',whale:'rec',gull:'rec',sheep:'rec',cow:'rec',wood:'rec',bee:'rec'},tab:'water',sel:{water:'rain',calm:'noise',pet:'cat'},bg:'glass',alarm:{on:false,time:'22:30',what:'cur',fired:'',at:0},bgDaily:true,bgDay:'',fav:[],auto:true,day:'',flow:0};
 let st=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('mulsori')||'null');if(s&&s.v)st={...st,...s,o:{...DEF.o,...(s.o||{})},o2:{...DEF.o2,...(s.o2||{})},sel:{...DEF.sel,...(s.sel||{})},rk:{...DEF.rk,...(s.rk||{})},alarm:{...DEF.alarm,...(s.alarm||{})}}}catch(e){}
 if(!Array.isArray(st.fav))st.fav=[];if(!(st.piece<PIECES.length))st.piece=0;if(st.ins!=='auto'&&!MS.INS[st.ins])st.ins='auto';if(!TABS.some(t=>t[0]===st.tab))st.tab='water';if(!DIMS.includes(st.dim))st.dim=60;
@@ -321,6 +321,10 @@ function renderMine(){const m=mixFor(todayKey());
    <div class="today">${st.flow==='night'?'빗소리와 피아노로 시작해 15분마다 더 낮고 잔잔한 소리로 넘어가요.':st.flow?st.flow+'분마다 새로운 조합으로 천천히 바뀌어요.':'지금은 고른 소리 그대로 계속 들려요.'}</div>
    <h3>⏰ 예약 시작</h3>
    <div class="row"><input type="time" id="al-time" value="${esc(st.alarm.time)}" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 10px"><button class="${st.alarm.on?'big':'ghost'}" id="al-on">${st.alarm.on?'예약 켜짐 · 끄기':'예약 켜기'}</button></div>
+   <div class="sub" style="font-size:13px;color:var(--dim)">또는 지금부터 몇 분 뒤에 시작</div>
+   ${optRow('al','alc',[['5','5분 뒤'],['10','10분 뒤'],['15','15분 뒤'],['20','20분 뒤'],['30','30분 뒤'],['45','45분 뒤'],['60','1시간 뒤'],['90','1시간 30분 뒤'],['0','취소']],'')}
+   ${st.alarm.at>Date.now()?'<div class="today" style="color:var(--moon)">⏳ <span id="al-left"></span> 뒤에 시작해요</div>':''}
+   <div class="sub" style="font-size:13px;color:var(--dim)">시작할 소리</div>
    ${optRow('al','alw',[['cur','지금 고른 소리'],['today','오늘의 조합']],st.alarm.what)}
    <div class="today">${st.alarm.on?`${esc(st.alarm.time)}이 되면 소리가 1분 동안 천천히 커지며 시작돼요. 앱을 켜 둔 채로 두세요(화면은 어둡게 바뀌어요).`:'정한 시간에 소리가 저절로 시작돼요. 앱을 켜 둔 상태에서만 작동해요.'}</div>
    <div class="row"><input id="fname" maxlength="16" placeholder="이름 (예: 비 오는 밤)"><button class="ghost" id="m-save">저장</button></div>
@@ -358,6 +362,7 @@ document.addEventListener('click',e=>{
   if((b=q('.onoff'))){const id=b.dataset.id;if(st.v[id]>0){last[id]=st.v[id];st.v[id]=0}else turnOn(id);renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.pc'))){st.piece=+b.dataset.i;turnOn('piano');if(ac)loadPiece(ch.piano,st.piece,ac.currentTime+.4);renderGrid();renderDetail();light();if(!playing)start();return}
   if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='alw'){st.alarm.what=b.dataset.v;save();renderMine();return}
+    if(k==='alc'){const m=+b.dataset.v;if(m){st.alarm.at=Date.now()+m*60000;alarmArm();toast(`${m>=60?(m/60|0)+'시간 '+(m%60?m%60+'분 ':''):m+'분 '}뒤에 소리가 시작돼요`)}else{st.alarm.at=0;if(!playing&&!alarmWait())keepAwake(false);toast('카운트다운을 취소했어요')}save();renderMine();alLeft();return}
     if(k==='pm'||k==='ins'||k==='pcat'){st[k]=b.dataset.v;if(k==='ins'&&ch.piano&&ch.piano.P)preIns(ch.piano.P)}else{st[k][id]=b.dataset.v;turnOn(id)}
     renderGrid();renderDetail();renderPets();light();setOpt(id);if(!playing)start();return}
   if((b=q('[data-bg]'))){if(b.dataset.bg==='photo'){$('photo').click();if(!photoImg)return}st.bg=b.dataset.bg;renderBg();save();return}
@@ -653,17 +658,21 @@ function start(){
   $('play').textContent='❚❚';$('play').setAttribute('aria-label','정지');
 }
 /* scheduled start: works only while the app is open */
-function alarmWait(){return !!st.alarm.on&&st.alarm.fired!==String(todayKey())}
+function alarmWait(){return st.alarm.at>Date.now()||(!!st.alarm.on&&st.alarm.fired!==String(todayKey()))}
+function alLeft(){const el=$('al-left');if(!el)return;const l=Math.max(0,st.alarm.at-Date.now()),m=Math.floor(l/60000),s=Math.floor(l/1000)%60;el.textContent=m+'분 '+String(s).padStart(2,'0')+'초'}
+setInterval(alLeft,1000);
+function alarmFire(msg){if(playing){toast('예약 시간이에요');return}
+  if(st.alarm.what==='today')applyMix(mixFor(todayKey()),msg+' · 오늘의 조합');else toast(msg+'이 되어 소리를 시작해요');
+  start();try{const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(0,n);master.gain.linearRampToValueAtTime(tg,n+60)}catch(e){}}
 function alarmArm(){unlock();if(!ac)build();try{ac.resume()}catch(e){}keepAwake(true);poke()}
 function hhmm(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function alarmCheck(){const A=st.alarm;if(!A.on)return;const d=new Date(),k=String(todayKey());if(A.fired===k)return;
+function alarmCheck(){const A=st.alarm;if(A.at&&Date.now()>=A.at){const late=Date.now()-A.at;A.at=0;save();if(st.tab==='mine')renderMine();if(late<20*60000)alarmFire('카운트다운 시간');return}
+  if(!A.on)return;const d=new Date(),k=String(todayKey());if(A.fired===k)return;
   const [h,m]=A.time.split(':').map(Number),due=new Date(d);due.setHours(h,m,0,0);const late=d-due;
   if(late<0||late>20*60000)return;A.fired=k;save();
-  if(playing){toast('예약 시간이에요');return}
-  if(A.what==='today')applyMix(mixFor(todayKey()),'예약 시간 · 오늘의 조합');else toast('예약 시간이 되어 소리를 시작해요');
-  start();try{const n=ac.currentTime,tg=(st.mv/100)**2*.9;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(0,n);master.gain.linearRampToValueAtTime(tg,n+60)}catch(e){}}
-setInterval(alarmCheck,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){alarmCheck();if(st.alarm.on&&!playing)keepAwake(true)}});
-function stop(){playing=false;apply();try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(!!st.alarm.on&&st.alarm.fired!==String(todayKey()));
+  alarmFire('예약 시간')}
+setInterval(alarmCheck,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){alarmCheck();if(alarmWait()&&!playing)keepAwake(true)}});
+function stop(){playing=false;apply();try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}clearInterval(sched);clearInterval(tick);keepAwake(alarmWait());
   if(ch.piano)ch.piano.off=true;$('play').textContent='▶';$('play').setAttribute('aria-label','재생');timerLabel()}
 function timerTick(){
   if(endAt){const left=endAt-Date.now();
