@@ -342,7 +342,7 @@ const ch0=id=>!['whale','gull','sheep','cow','wood','bee'].includes(id);
 const optRow=(id,k,arr,cur)=>`<div class="hs">${arr.map(o=>`<button class="opt" data-id="${id}" data-k="${k}" data-v="${o[0]}" aria-pressed="${o[0]===cur}">${o[1]}</button>`).join('')}</div>`;
 const last={};let toastT;
 let favLast=-1;
-function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+function toast(m,ms){const t=$('toast');t.textContent=m;t.style.whiteSpace=ms?'normal':'';t.style.width=ms?'min(86vw,340px)':'';t.style.textAlign=ms?'center':'';t.style.wordBreak=ms?'keep-all':'';t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms||2400)}
 function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t[0]}" aria-selected="${st.tab===t[0]}">${t[1]}</button>`).join('')}
 function renderGrid(){const sel=st.sel[st.tab];
   $('grid').innerHTML=S.filter(s=>s.g===st.tab).map(s=>`<button class="tile${s.id===sel?' sel':''}" data-id="${s.id}" aria-pressed="${st.v[s.id]>0}"><span class="ic">${icon(s.id)}</span><span>${s.sh}</span></button>`).join('')}
@@ -451,7 +451,8 @@ setInterval(flowCheck,5000);
 
 /* splash */
 {const m=mixFor(todayKey());$('sp-today').textContent='오늘의 조합: '+mixLabel(m);
- const close=()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').hidden=true,500)};
+ const BDM='🎂 생일 축하해요~ 우리 가족을 사랑하는 아빠가~',bd=EVT()==='bday';if(bd){const sp=$('splash').querySelector('p');sp.textContent=BDM;sp.style.cssText='color:#f0cf7c;font-size:18px;line-height:1.5;word-break:keep-all'}
+ const close=()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').hidden=true,500);if(bd)setTimeout(()=>toast(BDM,7000),700)};
  $('sp-go').onclick=()=>{close();start()};$('sp-skip').onclick=close;
  const dv=()=>$('sp-dev').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev===devNow()));dv();
  $('sp-dev').onclick=e=>{const b=e.target.closest('[data-dev]');if(!b)return;st.dev=b.dataset.dev;save();dv();if(st.tab==='mine')renderMine()};
@@ -989,7 +990,8 @@ const ro=new ResizeObserver(()=>{size();if(still)frame()});ro.observe(cv);
 if(st.auto&&st.day!==String(todayKey())){const first=!st.day;st.day=String(todayKey());if(!first){const m=mixFor(todayKey());st.v={...m.v};Object.assign(st.o,m.o);Object.assign(st.o2,m.o2);st.piece=m.piece;st.bg=m.bg;setTimeout(()=>toast('오늘의 조합으로 바뀌었어요'),600)}}
 {const ev=EVT();if(!ev&&isSea(PIECES[st.piece]))st.piece=0;
  if(ev){const k=ev+todayKey();if(st.evK!==k){st.evK=k;if(ev&&!inEv(PIECES[st.piece],ev))st.piece=pickEv(ev,-1);if(!(st.v.piano>0))st.v.piano=S.some(s=>s.g==='water'&&st.v[s.id]>0)?1:30;
-  setTimeout(()=>toast(ev==='xmas'?'🎄 12월에는 잔잔한 캐롤이 흘러요':'🎂 오늘은 생일 축하 노래가 흘러요'),3200)}}}
+  if(ev==='xmas')setTimeout(()=>toast('🎄 12월에는 잔잔한 캐롤이 흘러요'),3200)}
+ if(ev==='bday')setTimeout(()=>toast('🎂 생일 축하해요~ 우리 가족을 사랑하는 아빠가~',7000),3200)}}
 st.v=bal(st.v);save();
 if(String(st.bg).startsWith('rain')&&!RBG.some(b=>b[0]===st.bg))st.bg='glass';
 if(st.bgDaily&&st.bgDay!==String(todayKey())){st.bgDay=String(todayKey());const pool=RBG.filter(b=>b[0]!==st.bg);st.bg=pool[Math.floor(Math.random()*pool.length)][0];save()}
