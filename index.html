@@ -304,6 +304,7 @@ const icon=id=>PET[id]?`<svg class="c" viewBox="0 0 100 80">${PET[id]}</svg>`:`<
 const ch0=id=>!['whale','gull','sheep','cow','wood','bee'].includes(id);
 const optRow=(id,k,arr,cur)=>`<div class="hs">${arr.map(o=>`<button class="opt" data-id="${id}" data-k="${k}" data-v="${o[0]}" aria-pressed="${o[0]===cur}">${o[1]}</button>`).join('')}</div>`;
 const last={};let toastT;
+let favLast=-1;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
 function renderTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t[0]}" aria-selected="${st.tab===t[0]}">${t[1]}</button>`).join('')}
 function renderGrid(){const sel=st.sel[st.tab];
@@ -319,6 +320,7 @@ function renderDetail(){const s=SM[st.sel[st.tab]];if(!s){$('detail').innerHTML=
   }
 function renderMine(){const m=mixFor(todayKey());
   $('mine').innerHTML=`<div class="row"><button class="big" id="m-today">오늘의 조합 듣기</button><button class="ghost" id="m-roll">다른 조합</button></div>
+   <div class="row"><button class="ghost" id="m-favr" style="flex:1">🎲 저장한 조합 랜덤 듣기</button></div>
    <div class="today">오늘: ${esc(mixLabel(m))}${m.v.piano?' · 피아노 '+esc(PIECES[m.piece].nm):''}</div>
    <label class="sw"><input type="checkbox" id="m-auto" ${st.auto?'checked':''}>매일 처음 열 때 오늘의 조합으로 바꾸기</label>
    ${IOS?'':`<label class="sw"><input type="checkbox" id="m-mix" ${st.mix?'checked':''}>🎧 다른 앱 소리와 함께 듣기 (유튜브를 켜도 안 멈추게)</label>
@@ -384,6 +386,8 @@ document.addEventListener('click',e=>{
   if((b=q('[data-del]'))){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='삭제할까요?';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='×'}},3000);return}
     st.fav.splice(+b.dataset.del,1);save();renderMine();return}
   if(q('#m-today')||q('#b-today')){applyMix(mixFor(todayKey()),'오늘의 조합이에요');if(!playing)start();return}
+  if(q('#m-favr')){const n=st.fav.length;if(!n){toast('아직 저장한 조합이 없어요. 마음에 드는 소리를 먼저 저장해 주세요');return}
+    let i=Math.floor(Math.random()*n);if(n>1&&i===favLast)i=(i+1+Math.floor(Math.random()*(n-1)))%n;favLast=i;const f=st.fav[i];applyMix(f,`'${f.nm}' 골랐어요`);if(!playing)start();return}
   if(q('#m-roll')){applyMix(mixFor(Math.floor(Math.random()*1e9)),'새로 섞었어요');if(!playing)start();return}
   if(q('#m-save')){saveFav($('fname').value);return}
   if(q('#b-save')){saveFav('');return}
