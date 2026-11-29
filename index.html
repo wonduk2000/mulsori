@@ -361,7 +361,10 @@ function paint(){renderTabs();const mine=st.tab==='mine';$('pane').hidden=mine;$
   if(mine)renderMine();else{renderGrid();renderDetail()}renderPets();renderBg();light()}
 const turnOn=id=>{if(!(st.v[id]>0))st.v[id]=last[id]||50};
 let applyTC=.4;
-function applyMix(m,msg,slow){applyTC=slow?4:.4;st.v={...m.v};Object.assign(st.o,m.o||{});Object.assign(st.o2,m.o2||{});if(m.piece!=null)st.piece=m.piece;if(m.bg&&!st.bgDaily&&(m.bg!=='photo'||photoImg))st.bg=m.bg;
+/* 물소리 7 : 음파·음악·동물 3 — 가장 큰 물소리를 기준으로 나머지를 3/7 크기로 맞춤 (저장한 내 조합은 그대로) */
+function bal(v){v={...v};const w=Math.max(0,...S.filter(s=>s.g==='water').map(s=>v[s.id]||0));if(!w)return v;
+  const t=Math.max(8,Math.round(w*3/7));S.forEach(s=>{if(s.g!=='water'&&v[s.id]>0)v[s.id]=t});return v}
+function applyMix(m,msg,slow){applyTC=slow?4:.4;st.v=st.fav.includes(m)?{...m.v}:bal(m.v);Object.assign(st.o,m.o||{});Object.assign(st.o2,m.o2||{});if(m.piece!=null)st.piece=m.piece;if(m.bg&&!st.bgDaily&&(m.bg!=='photo'||photoImg))st.bg=m.bg;
   paint();S.forEach(s=>setOpt(s.id));if(ac&&ch.piano&&m.v.piano)loadPiece(ch.piano,st.piece,ac.currentTime+.4);applyTC=.4;if(msg)toast(msg)}
 function saveFav(nm){nm=(nm||'').trim()||`내 조합 ${st.fav.length+1}`;if(!S.some(s=>st.v[s.id]>0)){toast('켜진 소리가 없어요');return}
   st.fav.unshift({nm,v:{...st.v},o:{...st.o},o2:{...st.o2},piece:st.piece,bg:st.bg});st.fav=st.fav.slice(0,20);save();toast(`'${nm}' 저장했어요`);if(st.tab==='mine')renderMine()}
@@ -894,6 +897,7 @@ const ro=new ResizeObserver(()=>{size();if(still)frame()});ro.observe(cv);
 
 /* boot */
 if(st.auto&&st.day!==String(todayKey())){const first=!st.day;st.day=String(todayKey());if(!first){const m=mixFor(todayKey());st.v={...m.v};Object.assign(st.o,m.o);Object.assign(st.o2,m.o2);st.piece=m.piece;st.bg=m.bg;setTimeout(()=>toast('오늘의 조합으로 바뀌었어요'),600)}}
+st.v=bal(st.v);save();
 if(String(st.bg).startsWith('rain')&&!RBG.some(b=>b[0]===st.bg))st.bg='glass';
 if(st.bgDaily&&st.bgDay!==String(todayKey())){st.bgDay=String(todayKey());const pool=RBG.filter(b=>b[0]!==st.bg);st.bg=pool[Math.floor(Math.random()*pool.length)][0];save()}
 size();paint();frame();
