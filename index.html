@@ -319,6 +319,8 @@ function renderMine(){const m=mixFor(todayKey());
   $('mine').innerHTML=`<div class="row"><button class="big" id="m-today">오늘의 조합 듣기</button><button class="ghost" id="m-roll">다른 조합</button></div>
    <div class="today">오늘: ${esc(mixLabel(m))}${m.v.piano?' · 피아노 '+esc(PIECES[m.piece].nm):''}</div>
    <label class="sw"><input type="checkbox" id="m-auto" ${st.auto?'checked':''}>매일 처음 열 때 오늘의 조합으로 바꾸기</label>
+   <label class="sw"><input type="checkbox" id="m-mix" ${st.mix?'checked':''}>🎧 다른 앱 소리와 함께 듣기 (유튜브를 켜도 안 멈추게)</label>
+   <div class="today" style="font-size:13px">${st.mix?(devNow()==='ios'?'아이폰은 다른 앱 화면으로 넘어가면 소리가 멈출 수 있어요(아이폰 규칙). 이 화면을 켜 둔 채 음악 앱을 함께 들을 때 섞여서 들려요. 무음 모드에서는 소리가 안 나요.':'유튜브 같은 앱을 켜도 물소리가 같이 나와요. 휴대폰마다 다를 수 있으니 한 번 시험해 보세요.'):'꺼 두면 다른 앱이 소리를 내는 동안 물소리가 잠시 멈추고, 이 앱으로 돌아오면 다시 나와요.'}</div>
    <h3>듣는 동안 시간 따라 소리 바꾸기</h3><div class="hs wrapc">${FLOWS.map(f=>`<button class="opt" data-flow="${f[0]}" aria-pressed="${st.flow===f[0]}">${f[1]}</button>`).join('')}</div>
    <div class="today">${st.flow==='night'?'빗소리와 피아노로 시작해 15분마다 더 낮고 잔잔한 소리로 넘어가요.':st.flow?st.flow+'분마다 새로운 조합으로 천천히 바뀌어요.':'지금은 고른 소리 그대로 계속 들려요.'}</div>
    <h3>⏰ 예약 시작</h3>
@@ -336,6 +338,7 @@ function renderMine(){const m=mixFor(todayKey());
    <h3>저장한 조합</h3>${st.fav.length?`<div class="hs wrapc">${st.fav.map((f,i)=>`<span class="fav"><button class="opt" data-fav="${i}">${esc(f.nm)}</button><button class="del" data-del="${i}" aria-label="${esc(f.nm)} 삭제">×</button></span>`).join('')}</div>`:'<div class="empty">아직 저장한 조합이 없어요. 위쪽 별 단추나 저장으로 지금 소리를 남겨 두세요.</div>'}
    <h3>추천 조합</h3><div class="hs wrapc">${PRE.map((p,i)=>`<button class="opt" data-pre="${i}">${p.nm}</button>`).join('')}</div><div class="today" style="margin-top:14px;font-size:12px">소리 출처: 피아노 Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · 그 밖의 악기 FluidR3 GM (MIT) · 빗소리·물소리 녹음 sounds-for-focus 모음 (MIT)</div>`;
   $('m-auto').onchange=e=>{st.auto=e.target.checked;save()};
+  $('m-mix').onchange=e=>{st.mix=e.target.checked;save();if(playing){unlock();revive()}else setSession();renderMine();toast(st.mix?'다른 앱 소리와 함께 들려요':'원래대로 이 앱 소리만 들려요')};
   $('al-time').onchange=e=>{st.alarm.time=e.target.value||'22:30';st.alarm.fired='';save();if(st.alarm.on){toast(`${st.alarm.time}에 시작할게요`);renderMine()}};
   $('al-phone').onclick=showGuide;
   $('al-on').onclick=()=>{st.alarm.on=!st.alarm.on;st.alarm.fired='';save();if(st.alarm.on){alarmArm();const d=nextDue();if(d-Date.now()<3*3600000)preroll(d);toast(`${st.alarm.time}에 소리가 시작돼요. 다른 앱을 써도 괜찮아요`)}else{if(!playing)keepAwake(false);toast('예약을 껐어요')}renderMine()}}
@@ -690,8 +693,12 @@ let unlockEl=null;
 function silentWav(sec){const sr=8000,n=Math.round(sr*(sec||.5)),b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
   for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+/* mix mode: share the speaker with other apps (YouTube etc.) instead of taking it over.
+   iPhone: audioSession 'ambient' mixes with others. Android: skip the silent <audio> loop,
+   which is what makes Chrome pause us when another app takes the sound. */
+function setSession(){try{if(navigator.audioSession)navigator.audioSession.type=st.mix?'ambient':'playback'}catch(e){}}
 function unlock(){
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  setSession();if(st.mix){try{if(unlockEl&&!alarmWait())unlockEl.pause()}catch(e){}return}
   try{if(!unlockEl){unlockEl=document.createElement('audio');unlockEl.src=silentWav();unlockEl.loop=true;unlockEl.setAttribute('playsinline','')}
     const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
 }
@@ -756,7 +763,7 @@ function timerTick(){
 }
 $('play').onclick=()=>playing?stop():start();
 /* keep playing when other apps or videos take the sound: resume as soon as the phone allows */
-function revive(){if(!(playing||alarmWait())||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(unlockEl&&unlockEl.paused){const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}}
+function revive(){if(!(playing||alarmWait())||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(unlockEl&&unlockEl.paused&&!st.mix){const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}}
 setInterval(revive,1500);
 ['visibilitychange','focus','pageshow','pointerdown','touchend'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{revive();if(!document.hidden&&playing)keepAwake(true)},{passive:true}));
 const _build=build;build=function(){_build();ac.onstatechange=()=>{if(playing&&ac.state!=='running')setTimeout(revive,300)}};
