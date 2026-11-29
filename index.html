@@ -55,6 +55,27 @@ h1{font:700 26px/1.05 "Gowun Batang",serif;letter-spacing:-.02em;margin:0}
 .bgt span{position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:1.2;padding:8px 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(#0000,#000c);color:#fff}
 .bgt[aria-pressed=true]{border-color:var(--moon)}
 .pop .sw{margin-top:10px;font-size:14px}
+.pop.ppop{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;max-width:560px;margin:0 auto;max-height:none;z-index:20;display:flex;flex-direction:column;overflow:hidden;background:#0b1724;box-shadow:0 0 0 100vmax #050c14b0}
+.ppop[hidden]{display:none}
+.ppop .phd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ppop .phd h3{flex:1;margin:0}
+.ppop .phd button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:18px;color:var(--ink)}
+.ppop .prow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ppop .pctl{display:flex;gap:8px;margin:4px 0 10px}
+.ppop .pctl .big{margin:0;min-height:46px}
+.ppop .pnow{background:#0a1622;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.ppop .pnow b{font-size:16px;color:var(--moon);font-weight:600}
+.ppop .pnow small{color:var(--dim);margin-left:6px}
+.ppop .ptx{max-height:23vh;overflow-y:auto;margin-top:6px;font-size:14px;line-height:1.7;color:#b9c8d4}
+.ppop .ptx p{margin:0;min-height:.8em;transition:color .4s}
+.ppop .ptx p.cur{color:#fff}
+.ppop .pvol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);margin-bottom:8px}
+.ppop .pvol input{flex:1}
+.ppop .plst{display:grid;gap:2px;flex:1;min-height:90px;align-content:start;overflow-y:auto;border-top:1px solid var(--line);padding-top:6px}
+.ppop .plst button{display:flex;gap:8px;align-items:baseline;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 6px;font-size:14px;color:var(--ink)}
+.ppop .plst button i{font-style:normal;color:var(--dim);font-size:12px;min-width:22px}
+.ppop .plst button small{color:var(--dim);font-size:12px;margin-left:auto;white-space:nowrap}
+.ppop .plst button[aria-current=true]{background:#1d3448}
+.ppop .pnote{font-size:12px;color:var(--dim);line-height:1.5;margin-top:8px}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;background:#0e1b29f0;border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:14px;z-index:4;white-space:nowrap}
 .sheet{background:var(--sheet);border-top:1px solid var(--line);border-radius:20px 20px 0 0;margin-top:-16px;position:relative;z-index:2;padding:10px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:grid;gap:10px;align-content:start}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:12px;padding:3px}
@@ -144,8 +165,16 @@ h1 .logo{width:30px;height:30px;flex:none;border-radius:8px;box-shadow:0 2px 10p
       <div class="ttl"><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a5c"/><stop offset="1" stop-color="#0a1420"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#lgbg)"/><path d="M40 11a15 15 0 1 0 12 23a12 12 0 1 1-12-23z" fill="#f0cf7c"/><path d="M23 28c-5 7-8 12-8 16a8 8 0 0 0 16 0c0-4-3-9-8-16z" fill="#6cb8dc"/><path d="M19.5 45a4 4 0 0 0 3 3.5" stroke="#e3edf4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/><path d="M45 41l-2 5M51 39l-2 5M48 48l-2 5" stroke="#9fcbe6" stroke-width="2" stroke-linecap="round"/></svg>물소리 잠</h1><div class="now" id="now"></div></div>
       <button class="ib" id="b-today" aria-label="오늘의 조합"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/></svg></button>
       <button class="ib" id="b-save" aria-label="지금 소리 저장"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+      <button class="ib" id="b-poem" aria-label="시 낭송 듣기"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></button>
       <button class="ib" id="b-bg" aria-label="배경 바꾸기"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></button>
     </div>
+    <div class="pop ppop" id="poempop" hidden role="dialog" aria-label="시 낭송"><div class="phd"><h3>📖 시 낭송 · 물소리와 함께</h3><button id="p-x" aria-label="닫기">✕</button></div>
+      <div class="prow" id="p-vo"></div><div class="prow" id="p-ord"></div>
+      <div class="pctl"><button class="big" id="p-play">▶ 시 듣기</button><button class="ghost" id="p-next" aria-label="다음 시">⏭ 다음</button></div>
+      <div class="pnow" id="p-now"></div>
+      <div class="pvol">낭송 크기<input id="p-vol" type="range" min="0" max="100" aria-label="낭송 크기"></div>
+      <div class="plst" id="p-list"></div>
+      <div class="pnote">저작권이 끝난 우리 시 100편이에요. 목소리는 AI 음성(Supertonic 3 · OpenRAIL-M)이에요. 물소리를 끄거나 타이머가 끝나면 낭송도 멈춰요.</div></div>
     <div class="pop" id="bgpop" hidden><h3>배경 고르기</h3><div class="hs wrapc" id="bglist"></div>
       <input type="file" id="photo" accept="image/*" hidden></div>
     <div class="toast" id="toast" hidden></div>
@@ -166,6 +195,7 @@ h1 .logo{width:30px;height:30px;flex:none;border-radius:8px;box-shadow:0 2px 10p
 <div class="dim" id="dim" hidden>소리는 계속 나오고 있어요.<br>화면을 누르면 다시 밝아져요.</div>
 
 <script src="music.js"></script>
+<script src="poems/poems.js"></script>
 <script>
 {
 const ICON={
@@ -401,8 +431,10 @@ document.addEventListener('click',e=>{
   if(q('#m-roll')){applyMix(mixFor(Math.floor(Math.random()*1e9)),'새로 섞었어요');if(!playing)start();return}
   if(q('#m-save')){saveFav($('fname').value);return}
   if(q('#b-save')){saveFav('');return}
-  if(q('#b-bg')){$('bgpop').hidden=!$('bgpop').hidden;return}
+  if(q('#b-bg')){$('bgpop').hidden=!$('bgpop').hidden;$('poempop').hidden=true;return}
+  if(q('#b-poem')){const pp=$('poempop');pp.hidden=!pp.hidden;$('bgpop').hidden=true;if(!pp.hidden)pRender(true);return}
   if(!q('#bgpop'))$('bgpop').hidden=true;
+  if(!q('#poempop'))$('poempop').hidden=true;
 });
 $('mvol').oninput=e=>{st.mv=+e.target.value;light()};
 $('timer').onclick=()=>{st.t=TIM[(TIM.indexOf(st.t)+1)%TIM.length];if(playing)armTimer();light();toast(st.t?`${st.t}분 뒤에 소리가 꺼져요`:'타이머 없이 계속 재생해요')};
@@ -790,6 +822,56 @@ const _build=build;build=function(){_build();ac.onstatechange=()=>{if(playing&&a
 const _unlock=unlock;unlock=function(){_unlock();if(unlockEl&&!unlockEl._rv){unlockEl._rv=1;unlockEl.addEventListener('pause',()=>{if(playing)setTimeout(revive,300)})}};
 if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'물소리 잠',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
   navigator.mediaSession.setActionHandler('play',()=>{if(!playing)start();else revive()});navigator.mediaSession.setActionHandler('pause',()=>{if(playing)stop()})}catch(e){}}
+/* ---------- Poem reading: public-domain Korean poems, AI voice mp3 (poems/f, poems/m) played through Web Audio,
+   so it keeps going exactly when the water sounds keep going (same background path). ---------- */
+const PM=window.POEMS||[],PT=window.POEMT||{};
+const PS=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mulsori-poem')||'{}')}catch(e){}
+  return Object.assign({vo:'f',ord:'seq',i:0,vol:80},o)})();
+function pSave(){try{localStorage.setItem('mulsori-poem',JSON.stringify(PS))}catch(e){}}
+if(!(PS.i>=0&&PS.i<PM.length))PS.i=0;
+let pOn=false,pSrc=null,pG=null,pAt=0,pCur=-1,pNextT=0,pGen=0,pBuf={};
+const PGAP=7;
+function pUrl(i,vo){return 'poems/'+vo+'/'+String(i+1).padStart(3,'0')+'.mp3'}
+function pLoad(i,vo){const k=vo+i;if(!pBuf[k])pBuf[k]=fetch(pUrl(i,vo)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(e=>{delete pBuf[k];throw e});return pBuf[k]}
+function pPick(){if(PS.ord==='rnd'){let j=Math.floor(Math.random()*PM.length);if(j===pCur)j=(j+1)%PM.length;return j}return (pCur+1)%PM.length}
+function pGain(){if(pG&&ac)pG.gain.setTargetAtTime((PS.vol/100)**1.5*1.4,ac.currentTime,.2)}
+function pPlay(i){if(!PM.length)return;unlock();if(!ac)build();try{ac.resume()}catch(e){}
+  if(!playing)start();
+  if(!pG){pG=ac.createGain();pG.connect(fade)}pGain();
+  pHalt();pOn=true;const gen=++pGen;pCur=i;PS.i=i;pSave();pRender();
+  const vo=PS.vo;pLoad(i,vo).then(buf=>{if(gen!==pGen||!pOn)return;
+    const s=ac.createBufferSource();s.buffer=buf;s.connect(pG);const t0=ac.currentTime+.15;s.start(t0);pSrc=s;pAt=t0;
+    try{navigator.mediaSession.metadata=new MediaMetadata({title:PM[i].t+' · '+PM[i].a,artist:'물소리 잠 · 시 낭송',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
+    s.onended=()=>{if(gen!==pGen||!pOn)return;pSrc=null;
+      if(PS.ord==='one'){pOn=false;pRender();return}
+      const n=pPick();pLoad(n,PS.vo).catch(()=>{});pNextT=setTimeout(()=>{if(gen===pGen&&pOn)pPlay(n)},PGAP*1000)};
+    pLoad(PS.ord==='rnd'?i:(i+1)%PM.length,vo).catch(()=>{});pRender()
+  }).catch(()=>{if(gen!==pGen)return;pOn=false;pRender();toast('시 낭송 파일을 못 불러왔어요. 인터넷 연결을 확인해 주세요')})}
+function pHalt(){clearTimeout(pNextT);if(pSrc){try{pSrc.onended=null;pSrc.stop()}catch(e){}pSrc=null}}
+function pStop(){pGen++;pHalt();pOn=false;pRender();try{navigator.mediaSession.metadata=new MediaMetadata({title:'물소리 잠',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+const PVO=[['f','👩 여자 목소리'],['m','👨 남자 목소리']],PORD=[['seq','차례로'],['rnd','무작위'],['one','한 편만']];
+const pEsc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function pRender(full){if($('poempop').hidden&&!full)return;
+  $('p-vo').innerHTML=PVO.map(v=>`<button class="opt" data-pvo="${v[0]}" aria-pressed="${PS.vo===v[0]}">${v[1]}</button>`).join('');
+  $('p-ord').innerHTML=PORD.map(v=>`<button class="opt" data-pord="${v[0]}" aria-pressed="${PS.ord===v[0]}">${v[1]}</button>`).join('');
+  $('p-play').textContent=pOn?'❚❚ 낭송 멈추기':'▶ 시 듣기';$('p-vol').value=PS.vol;
+  const i=pOn?pCur:PS.i,P=PM[i];
+  if(P&&($('p-now').dataset.k!==i+PS.vo+pOn||full)){$('p-now').dataset.k=i+PS.vo+pOn;
+    $('p-now').innerHTML=`<div><b>${pEsc(P.t)}</b><small>${pEsc(P.a)}</small>${pOn?'':'<small>· 다음에 읽을 시</small>'}</div><div class="ptx" id="p-tx">${P.x.map((l,k)=>`<p data-l="${k}">${pEsc(l)||'&nbsp;'}</p>`).join('')}</div>`}
+  if(full){$('p-list').innerHTML=PM.map((p,k)=>`<button data-pi="${k}" aria-current="${k===i}"><i>${k+1}</i><span>${pEsc(p.t)}</span><small>${pEsc(p.a.replace(' (옛시조)',' · 옛시조'))}</small></button>`).join('')}
+  else $('p-list').querySelectorAll('[data-pi]').forEach(b=>b.setAttribute('aria-current',+b.dataset.pi===i))}
+setInterval(()=>{if(!pOn||!pSrc||$('poempop').hidden||!ac)return;const tm=(PT[PS.vo]||{})[pCur+1];if(!tm)return;const e=ac.currentTime-pAt;
+  let g=null;tm.t.forEach(x=>{if(e>=x[2]-.1)g=x});const tx=$('p-tx');if(!tx)return;
+  tx.querySelectorAll('p').forEach(p=>{const l=+p.dataset.l,c=!!g&&l>=g[0]&&l<=g[1];if(p.classList.contains('cur')!==c){p.classList.toggle('cur',c);if(c&&l===g[0])tx.scrollTop=Math.max(0,p.offsetTop-tx.offsetTop-30)}})},400);
+$('poempop').addEventListener('click',e=>{e.stopPropagation();poke();const q=s=>e.target.closest(s);let b;
+  if((b=q('[data-pvo]'))){PS.vo=b.dataset.pvo;pSave();if(pOn)pPlay(pCur);else pRender(true);return}
+  if((b=q('[data-pord]'))){PS.ord=b.dataset.pord;pSave();pRender();toast(PS.ord==='seq'?'1번부터 차례로 이어서 읽어요':PS.ord==='rnd'?'아무 시나 골라 이어서 읽어요':'한 편만 읽고 멈춰요');return}
+  if((b=q('[data-pi]'))){pPlay(+b.dataset.pi);return}
+  if(q('#p-play')){if(pOn)pStop();else pPlay(PS.ord==='rnd'&&pCur<0?Math.floor(Math.random()*PM.length):PS.i);return}
+  if(q('#p-next')){pPlay(pPick());return}
+  if(q('#p-x')){$('poempop').hidden=true;return}});
+$('p-vol').oninput=e=>{PS.vol=+e.target.value;pSave();pGain()};
+const _stop=stop;stop=function(){_stop();if(pOn)pStop()};
 window.__mulsori={get ac(){return ac},get ch(){return ch},get master(){return master}};
 
 /* ---------- Scene ---------- */
