@@ -140,6 +140,80 @@ function gen(i,kind){const r=rng(9973*(i+1)+(kind==='sleep'?77:0)),pick=a=>a[Mat
 const GEN=[];const seen=new Set();for(let i=0;GEN.length<38;i++){const p=gen(i,'calm');if(seen.has(p.nm))continue;seen.add(p.nm);GEN.push(p)}
 for(let i=0;GEN.length<76;i++){const p=gen(i+100,'sleep');if(seen.has(p.nm))continue;seen.add(p.nm);GEN.push(p)}
 
+/* ---------- seasonal pieces (played automatically on special dates, never listed) ---------- */
+const NN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const xc=(s,n)=>s.replace(/\b([A-G])(#|b)?/g,(m,a,b)=>NN[((NI[a]+(b==='#'?1:b==='b'?-1:0)+n)%12+12)%12]);
+const slow=s=>s.replace(/:([\d.]+)/g,(m,d)=>':'+(+d*2));
+const XMAS=[
+ mk({nm:'징글벨',en:'Jingle Bells',by:'🎄',c:'xmas',bpm:72,ins:'harp',mi:'marimba',tr:12,mv:.4,st:'sparse',rep:2,
+  mel:'E4:1 E4 E4:2 E4:1 E4 E4:2 E4:1 G4 C4:1.5 D4:.5 E4:4 F4:1 F4 F4:1.5 F4:.5 F4:1 E4 E4 E4:.5 E4:.5 E4:1 D4 D4 E4 D4:2 G4:2 E4:1 E4 E4:2 E4:1 E4 E4:2 E4:1 G4 C4:1.5 D4:.5 E4:4 F4:1 F4 F4:1.5 F4:.5 F4:1 E4 E4 E4:.5 E4:.5 G4:1 G4 F4 D4 C4:4',
+  ch:'C C C C F C D7 G7 C C C C F C G7 C'}),
+ mk({nm:'기쁘다 구주 오셨네',en:'Joy to the World',by:'🎄',c:'xmas',bpm:54,ins:'piano',st:'sparse',rep:2,
+  mel:'C5:2 B4:1.5 A4:.5 G4:3 F4:1 E4:2 D4:2 C4:3 G4:1 A4:3 A4:1 B4:3 B4:1 C5:3 C5:1 C5:1 B4 A4 G4 G4:1.5 F4:.5 E4:1 C5:1 C5:1 B4 A4 G4 G4:1.5 F4:.5 E4:1 E4:1 E4:1 E4 E4 E4:.5 F4:.5 G4:3 F4:.5 E4:.5 D4:1 D4 D4 D4:.5 E4:.5 F4:3 E4:.5 D4:.5 C4:1 C5:2 A4:1 G4:1.5 F4:.5 E4:1 F4:1 E4:2 D4:2 C4:4',
+  ch:'C F G7 C F G C C C C C C C G7 G7 C/F C C/G7 C'}),
+ mk({nm:'참 반가운 성도여',en:'O Come, All Ye Faithful',by:'🎄',c:'xmas',bpm:58,ins:'piano',mi:'strings',mv:.36,st:'arp',
+  mel:'r:3 G4:1 G4:2 D4:1 G4 A4:2 D4:2 B4:1 A4 B4 C5 B4:2 A4:1 G4 G4:2 F#4:1 E4 F#4:1 G4 A4 B4 F#4:2 E4:1.5 D4:.5 D4:4 D5:2 C5:1 B4 C5:2 B4:2 A4:1 B4 G4 A4 F#4:1.5 E4:.5 D4:1 G4 G4 F#4 G4 A4 G4:2 D4:1 B4 B4 A4 B4 C5 B4:2 A4:1 B4 C5 B4 A4 G4 F#4:2 G4:1 C5 B4:2 A4:1.5 G4:.5 G4:4',
+  ch:'r G D G G D D D D G C/G D D/G G/D G G/C G C/G D/C G/D G'}),
+ mk({nm:'천사 찬송하기를',en:'Hark! The Herald Angels Sing',by:'🎄',c:'xmas',bpm:60,ins:'harp',mi:'flute',mv:.4,st:'harp',
+  mel:'D4:1 G4 G4:1.5 F#4:.5 G4:1 B4 B4 A4 D5 D5 D5:1.5 C5:.5 B4:1 A4 B4:2 D4:1 G4 G4:1.5 F#4:.5 G4:1 B4 B4 A4 D5 A4 A4:1.5 F#4:.5 F#4:1 E4 D4:2 D5:1 D5 D5 G4 C5 B4 B4:2 D5:1 D5 D5 G4 C5 B4 B4:2 E5:1 E5 E5 D5 C5 B4 C5:2 A4:1 B4:.5 C5 D5:1.5 G4:.5 G4:1 A4 B4:2 E5:1.5 E5:.5 E5:1 D5 C5 B4 C5:2 A4:1 B4:.5 C5 D5:1.5 G4:.5 G4:1 A4 G4:2',
+  ch:'G G/D7 G D/G G G/D D A7/D G C/G G C/G C C D7 G/D7 C C D7 G'}),
+ mk({nm:'저 들 밖에 한밤중에',en:'The First Noel',by:'🎄',c:'xmas',bpm:72,ins:'harp',mi:'cello',mv:.42,meter:3,st:'waltz',
+  mel:'r:2 E4:.5 D4:.5 C4:1.5 D4:.5 E4:.5 F4:.5 G4:2 A4:.5 B4:.5 C5:1 B4 A4 G4:2 A4:.5 B4:.5 C5:1 B4 A4 G4 A4 B4 C5 G4 F4 E4:2 E4:.5 D4:.5 C4:1.5 D4:.5 E4:.5 F4:.5 G4:2 A4:.5 B4:.5 C5:1 B4 A4 G4:2 A4:.5 B4:.5 C5:1 B4 A4 G4 A4 B4 C5 G4 F4 E4:2 E4:.5 D4:.5 C4:1.5 D4:.5 E4:.5 F4:.5 G4:2 C5:.5 B4:.5 A4:2 A4:1 G4:2 C5:1 B4 A4 G4 A4 B4 C5 G4 F4 E4:1 r:3',
+  ch:'r C C F C F C C/G7 C C C F C F C C/G7 C C C F C G F G7/C C'}),
+ mk({nm:'데크 더 홀',en:'Deck the Halls',by:'🎄',c:'xmas',bpm:64,ins:'guitar',tr:12,st:'pick',rep:2,
+  mel:'G4:1.5 F4:.5 E4:1 D4 C4 D4 E4 C4 D4:.5 E4 F4 D4 E4:1.5 D4:.5 C4:1 B3 C4:2 G4:1.5 F4:.5 E4:1 D4 C4 D4 E4 C4 D4:.5 E4 F4 D4 E4:1.5 D4:.5 C4:1 B3 C4:2 D4:1.5 E4:.5 F4:1 D4 E4:1.5 F4:.5 G4:1 D4 E4:.5 F#4 G4:1 A4:.5 B4 C5:1 B4 A4 G4:2 G4:1.5 F4:.5 E4:1 D4 C4 D4 E4 C4 A4:.5 A4 A4 A4 G4:1.5 F4:.5 E4:1 D4 C4:2',
+  ch:'C C F/C G7/C C C F/C G7/C G7 C D7 G C C F G7/C'}),
+ mk({nm:'우리 모두 메리 크리스마스',en:'We Wish You a Merry Christmas',by:'🎄',c:'xmas',bpm:72,ins:'marimba',tr:12,mv:.42,meter:3,st:'waltz',rep:2,
+  mel:'r:2 C4:1 F4 F4:.5 G4 F4 E4 D4:1 D4 D4 G4 G4:.5 A4 G4 F4 E4:1 C4 C4 A4 A4:.5 Bb4 A4 G4 F4:1 D4 C4:.5 C4 D4:1 G4 E4 F4:2 C4:1 F4 F4 F4 E4:2 E4:1 F4 E4 D4 C4:2 G4:1 A4 G4 F4 C5 C4 C4:.5 C4 D4:1 G4 E4 F4:3',
+  ch:'r F Bb G7 C7 F Bb C7 F F C C7 F F Bb C7 F'}),
+ mk({nm:'소나무야',en:'O Christmas Tree',by:'🎄',c:'xmas',bpm:66,ins:'epiano',tr:12,meter:3,st:'waltz',rep:2,
+  mel:'r:2 G3:1 C4:.75 C4:.25 C4:1.5 D4:.5 E4:.75 E4:.25 E4:1.5 E4:.5 D4:.5 E4:.5 F4:1 B3:1 D4:1 C4:1 G3:1 C4:.75 C4:.25 C4:1.5 D4:.5 E4:.75 E4:.25 E4:1.5 E4:.5 D4:.5 E4:.5 F4:1 B3:1 D4:1 C4:1 G4:1 G4:.5 E4:.5 A4:1.5 G4:.5 G4:.5 F4:.5 F4:1.5 F4:.5 F4:.5 D4:.5 G4:1.5 F4:.5 F4:.5 E4:.5 E4:1 G3:1 C4:.75 C4:.25 C4:1.5 D4:.5 E4:.75 E4:.25 E4:1.5 E4:.5 D4:.5 E4:.5 F4:1 B3:1 D4:1 C4:2',
+  ch:'r C C G7 C C C G7 C C G7 G7 C C C G7 C'}),
+ mk({nm:'그 어린 주 예수',en:'Away in a Manger',by:'🎄',c:'xmas',bpm:62,ins:'harp',mi:'piano',tr:12,meter:3,st:'waltz',rep:2,
+  mel:'r:2 C4:1 F4 F4 G4:.5 A4:.5 F4:1 F4 A4:.5 Bb4:.5 C5:1 C5 D5 Bb4:2 G4:.5 A4:.5 Bb4:1 Bb4 C5 A4 A4 F4:.5 A4:.5 G4:1 D4 F4 E4:2 C4:1 F4 F4 G4:.5 A4:.5 F4:1 F4 A4:.5 Bb4:.5 C5:1 C5 D5 Bb4:2 G4:.5 A4:.5 Bb4:1 Bb4 C5 A4 F4 A4:.5 G4:.5 F4:1 D4 E4 F4:3',
+  ch:'r F F F Bb Bb F C7 C7 F F F Bb Bb F/C7 Bb/C7 F'}),
+ mk({nm:'기뻐하라 신사들이여',en:'God Rest Ye Merry, Gentlemen',by:'🎄',c:'xmas',bpm:60,ins:'piano',mi:'cello',mv:.42,st:'arp',rep:2,
+  mel:'r:3 E4:1 E4 B4 B4 A4 G4 F#4 E4 D4 E4 F#4 G4 A4 B4:3 E4:1 E4 B4 B4 A4 G4 F#4 E4 D4 E4 F#4 G4 A4 B4:3 B4:1 C5 A4 B4 C5 D5 E5 B4 A4 G4 E4 F#4 G4 A4:2 G4:1 A4 B4:2 C5:1 B4 B4 A4 G4 F#4 E4:2 G4:.5 F#4 E4:1 A4:2 G4:1 A4 B4 C5 D5 E5 B4 A4 G4 F#4 E4:4',
+  ch:'r Em C/B7 Em/D Em Em C/B7 Em/D G Am G Em/D D Em Em/B7 Em D C B7 Em'}),
+ mk({nm:'천사들의 노래가',en:'Angels We Have Heard on High',by:'🎄',c:'xmas',bpm:62,ins:'harp',mi:'choir',mv:.4,st:'harp',rep:2,
+  mel:'B4:1 B4 B4 D5 D5:1.5 C5:.5 B4:2 B4:1 A4 B4 D5 B4:1.5 A4:.5 G4:2 B4:1 B4 B4 D5 D5:1.5 C5:.5 B4:2 B4:1 A4 B4 D5 B4:1.5 A4:.5 G4:2 D5:3 E5:.5 D5:.5 C5:3 D5:.5 C5:.5 B4:3 C5:.5 B4:.5 A4:3 B4:.5 A4:.5 G4:2 A4:1 D4 D4:2 G4:1 A4 B4:2 A4:2 D5:3 E5:.5 D5:.5 C5:3 D5:.5 C5:.5 B4:3 C5:.5 B4:.5 A4:3 B4:.5 A4:.5 G4:2 A4:1 D4 D4:2 G4:1 A4 G4:4',
+  ch:'G D/G G/D D/G G D/G G/D D/G G C G D C/D G G/D G C G D C/D G/D G'}),
+ mk({nm:'착한 임금 벤체슬라스',en:'Good King Wenceslas',by:'🎄',c:'xmas',bpm:62,ins:'guitar',mi:'flute',mv:.38,st:'pick',rep:2,
+  mel:'G4:1 G4 G4 A4 G4 G4 D4:2 E4:1 D4 E4 F#4 G4:2 G4:2 G4:1 G4 G4 A4 G4 G4 D4:2 E4:1 D4 E4 F#4 G4:2 G4:2 D5:1 C5 B4 A4 B4 A4 G4:2 E4:1 D4 E4 F#4 G4:2 G4:2 D4:1 D4 E4 F#4 G4 G4 A4:2 D5:1 C5 B4 A4 G4:2 C5:2 G4:4',
+  ch:'G G C/D G G G C/D G G/D G C/D G D G/D G/D G/C G'}),
+ mk({nm:'곧 오소서 임마누엘',en:'O Come, O Come, Emmanuel',by:'🎄',c:'xmas',bpm:54,ins:'harp',mi:'cello',mv:.42,st:'harp',ai2:'strings',av2:.14,rep:2,
+  mel:'r:3 E4:1 G4 B4 B4 B4 A4 C5 B4 A4 G4:3 A4:1 B4 G4 E4 G4 A4 F#4 E4 D4 E4:3 A4:1 A4 E4 E4 F#4 G4:2 F#4:1 E4 D4:3 G4:1 A4 B4 B4 B4 A4 C5 B4 A4 G4:3 D5:1 D5:3 B4:1 B4:3 B4:1 A4 C5 B4 A4 G4:3 A4:1 B4 G4 E4 G4 A4 F#4 E4 D4 E4:4',
+  ch:'r Em Am G/D Em D Em/Am Am/D Em D/G G Am G/D G G Am G/D Em D Em',ch2:'r Em Am G/D Em D Em/Am Am/D Em D/G G Am G/D G G Am G/D Em D Em'}),
+ mk({nm:'동방박사 세 사람',en:'We Three Kings',by:'🎄',c:'xmas',bpm:66,ins:'harp',mi:'epiano',meter:3,st:'waltz',rep:3,
+  mel:'B4:2 A4:1 G4:2 E4:1 F#4 G4 F#4 E4:3 B4:2 A4:1 G4:2 E4:1 F#4 G4 F#4 E4:3 G4:2 G4:1 A4:2 A4:1 B4:2 B4:1 D5 C5 B4 A4 B4 A4 G4:2 F#4:1 E4:3',
+  ch:'Em Em B7 Em Em Em B7 Em G D G G D Em/B7 Em'}),
+ mk({nm:'종소리 캐롤',en:'Carol of the Bells',by:'🎄',c:'xmas',bpm:60,ins:'harp',mv:.4,meter:3,st:'sparse',ai2:'pad',av2:.12,rep:2,
+  mel:'Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 D5:1 C5:.5 D5:.5 Bb4:1 D5:1 C5:.5 D5:.5 Bb4:1 D5:1 C5:.5 D5:.5 Bb4:1 D5:1 C5:.5 D5:.5 Bb4:1 G5:1 G5:.5 G5:.5 F5:.5 Eb5:.5 D5:1 D5:.5 D5:.5 C5:.5 Bb4:.5 C5:1 C5:.5 C5:.5 D5:.5 C5:.5 G4:3 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1 Bb4:1 A4:.5 Bb4:.5 G4:1',
+  ch:'Gm Gm Gm Gm Gm Gm Gm Gm Gm Gm Gm Gm Eb Bb F Gm Gm Gm Gm Gm',ch2:'Gm Gm Gm Gm Gm Gm Gm Gm Gm Gm Gm Gm Eb Bb F Gm Gm Gm Gm Gm'}),
+ mk({nm:'산타 할아버지께',en:'Jolly Old St. Nicholas',by:'🎄',c:'xmas',bpm:68,ins:'marimba',tr:12,mv:.42,st:'sparse',rep:2,
+  mel:'E4:1 E4 E4 E4 D4 D4 D4:2 C4:1 C4 C4 C4 E4:4 G4:1 G4 G4 G4 F4 F4 F4:2 E4:1 D4 C4 E4 D4:4 E4:1 E4 E4 E4 D4 D4 D4:2 C4:1 C4 C4 C4 E4:4 G4:1 G4 G4 G4 F4 F4 F4:2 E4:1 D4 C4 D4 C4:4',
+  ch:'C G7 C C C F C G7 C G7 C C C F C/G7 C'}),
+ mk({nm:'고요한 밤 (허밍 합창)',en:'Silent Night (humming choir)',by:'🎄',c:'xmas',bpm:100,ins:'harp',mi:'choir',mv:.38,meter:6,st:'waltz',rep:2,
+  mel:'G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 F5:3 D5:1 B4:2 C5:6 E5:6 C5:3 G4:1 E4:2 G4:3 F4:1 D4:2 C4:6 C4:6',
+  ch:'C C C C G7 G7 C C F F C C F F C C G7 G7 C C C G7 C C'}),
+ mk({nm:'이 아기는 누구인가',en:'What Child Is This?',by:'🎄',c:'xmas',bpm:80,ins:'harp',mi:'cello',meter:3,mv:.4,av:.3,st:'harp',
+  mel:'r:2 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:2 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3 A4:2 r:1 G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3 G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3 A4:3',
+  ch:'r Am C G G Am E E Am Am C G G Am E Am Am C C G G Am E E E C C G G Am E Am Am'}),
+];
+/* Happy Birthday (Hill sisters, public domain) in gentle arrangements */
+const HB='r:2 C4:.75 C4:.25 D4:1 C4 F4 E4:2 C4:.75 C4:.25 D4:1 C4 G4 F4:2 C4:.75 C4:.25 C5:1 A4 F4 E4 D4 Bb4:.75 Bb4:.25 A4:1 F4 G4 F4:3',HBC='r F C7 C7 F F Bb F/C7 F';
+const BDAY=[
+ ['하프',"Harp",0,{bpm:72,ins:'harp',st:'waltz'}],
+ ['오르골',"Music box",7,{bpm:66,ins:'marimba',st:'sparse',mv:.42}],
+ ['기타',"Guitar",2,{bpm:70,ins:'guitar',st:'pick'}],
+ ['첼로 자장가',"Cello lullaby",-2,{bpm:96,ins:'piano',mi:'cello',mv:.42,st:'waltz',meter:6,slow:1}],
+ ['허밍 합창',"Humming choir",0,{bpm:60,ins:'pad',mi:'choir',mv:.4,st:'block'}],
+ ['플루트와 하프',"Flute & harp",5,{bpm:66,ins:'harp',mi:'flute',mv:.38,st:'harp'}],
+ ['일렉트릭 피아노',"Electric piano",-5,{bpm:64,ins:'epiano',st:'arp'},12],
+ ['현악 자장가',"Strings lullaby",2,{bpm:90,ins:'harp',mi:'strings',mv:.36,st:'harp',meter:6,slow:1}]
+].map(([ko,en,k,o,oct])=>mk(Object.assign({nm:'생일 축하 노래 ('+ko+')',en:'Happy Birthday ('+en+')',by:'🎂',c:'bday',rep:2,meter:3,
+  mel:o.slow?slow(HB):HB,ch:xc(HBC,k),tr:k+(oct||0)},o)));
+
 /* ---------- real recordings (looped with crossfade) ---------- */
 const RECS={rain:{calm:'light-rain',drizzle:['light-rain',2600,.7],window:'rain-on-window',tent:'rain-on-tent',forest:'rain-on-leaves',umbrella:'rain-on-umbrella'},
  heavy:{_:'heavy-rain'},stream:{brook:'river',valley:'waterfall'},waves:{calm:'waves',big:['waves',0,1.35],pebble:'waves'},
@@ -159,5 +233,5 @@ function recTick(ac,id,on){const R=REC[id];if(!R)return false;if(!on||!R.name){R
     s.start(t);s.stop(t+b.duration+.05);R.srcs.push({s,g,end:t+b.duration});R.next=t+b.duration-xf}
   R.srcs=R.srcs.filter(x=>x.end>now);R.ready=true;return true}
 
-window.MS={INS,loadIns,play,CLASSIC,GEN,recSetup,recSelect,recTick,REC,RECS,KO};
+window.MS={INS,loadIns,play,CLASSIC,GEN,XMAS,BDAY,recSetup,recSelect,recTick,REC,RECS,KO};
 })();

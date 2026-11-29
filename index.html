@@ -243,8 +243,15 @@ const PIECES=[
  {nm:'작은 별 변주곡 주제',by:'모차르트',bpm:72,hold:1.2,v:[['C5:1 C5 G5 G5 A5 A5 G5:2 F5:1 F5 E5 E5 D5 D5 C5:2 G5:1 G5 F5 F5 E5 E5 D5:2 G5:1 G5 F5 F5 E5 E5 D5:2 C5:1 C5 G5 G5 A5 A5 G5:2 F5:1 F5 E5 E5 D5 D5 C5:2',.46],['C3+G3+E4:4 F3+A3+C4:2 C3+G3+E4:2 F3+A3+C4:2 C3+G3+E4:2 G2+F3+B3:2 C3+G3+E4:2 C3+G3+E4:2 G2+D3+B3:2 C3+G3+E4:2 G2+D3+B3:2 C3+G3+E4:2 G2+D3+B3:2 C3+G3+E4:2 G2+D3+B3:2 C3+G3+E4:4 F3+A3+C4:2 C3+G3+E4:2 F3+A3+C4:2 C3+G3+E4:2 G2+F3+B3:2 C3+G3+E4:2',.26]]},
  {nm:'미뉴에트 G장조',by:'바흐',bpm:72,hold:1.3,v:[['D5:1 G4:.5 A4 B4 C5 D5:1 G4 G4 E5:1 C5:.5 D5 E5 F#5 G5:1 G4 G4 C5:1 D5:.5 C5 B4 A4 B4:1 C5:.5 B4 A4 G4 F#4:1 G4:.5 A4 B4 G4 A4:3 D5:1 G4:.5 A4 B4 C5 D5:1 G4 G4 E5:1 C5:.5 D5 E5 F#5 G5:1 G4 G4 C5:1 D5:.5 C5 B4 A4 B4:1 C5:.5 B4 A4 G4 A4:1 B4:.5 A4 G4 F#4 G4:3',.46],['G2+B2:2 A2:1 B2:3 C3:3 B2:3 A2:3 G2:3 D3:1 B2 G2 D3:1 D2:.5 C3 B2 A2 G2+B2:2 A2:1 B2:3 C3:3 B2:3 A2:3 G2:3 D3:1 D2:2 G2+G3:3',.3]]},
  {nm:'소나타 16번 1악장',by:'모차르트',bpm:80,hold:1.3,rep:2,v:[['C5:2 E5:1 G5:1 B4:1.5 C5:.25 D5:.25 C5:2 A5:1 G5:1 C6:1 G5:1 G5:1 F5:.5 E5:.5 F5:1 E5:1 A4:.25 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4 G4 F4:.25 G4 A4 B4 C5 D5 E5 F5 E5 D5 C5 B4 A4 G4 F4 E4 D4:.25 E4 F4 G4 A4 B4 C5 D5 C5 B4 A4 G4 F4 E4 D4 C4 C4+E4+G4:4',.44],['C3:.5 G3 E3 G3 C3 G3 E3 G3 D3:.5 G3 F3 G3 C3 G3 E3 G3 C3:.5 A3 F3 A3 C3 G3 E3 G3 B2:.5 G3 D3 G3 C3 G3 E3 G3 F2+F3+A3:4 D3+F3+A3:4 G2+F3+B3:2 G2+D3+B3:2 C3+G3+C4:4',.26]]}];
-PIECES.forEach(p=>{p.c='classic';p.ins='piano'});PIECES.push(...MS.CLASSIC,...MS.GEN);
+PIECES.forEach(p=>{p.c='classic';p.ins='piano'});PIECES.push(...MS.CLASSIC,...MS.GEN);const NP=PIECES.length;PIECES.push(...(MS.XMAS||[]),...(MS.BDAY||[]));
 const PCATS=[['all','전체'],['classic','명곡'],['calm','잔잔한 음악'],['sleep','잠잘 때']];
+/* seasonal events: December = Christmas carols, family birthdays = birthday songs. No menu; test with ?ev=xmas / ?ev=bday / ?ev=off */
+const EVF=(()=>{try{return new URLSearchParams(location.search).get('ev')||''}catch(e){return ''}})();
+const BDAYS=['1-27','8-15','4-30'];
+function EVT(){if(EVF)return EVF==='off'?'':EVF;const d=new Date(),k=(d.getMonth()+1)+'-'+d.getDate();return BDAYS.includes(k)?'bday':d.getMonth()===11?'xmas':''}
+const isSea=p=>p.c==='xmas'||p.c==='bday';
+const inEv=(p,ev)=>p.c===ev||(ev==='xmas'&&(p.en==='Silent Night'||p.en==='Auld Lang Syne'));
+function pickEv(ev,cur){const L=PIECES.map((p,i)=>i).filter(i=>inEv(PIECES[i],ev)&&i!==cur);return L.length?L[Math.floor(Math.random()*L.length)]:cur}
 const pLabel=p=>(p.by?p.by+' ':'')+p.nm;
 const NI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function midi(n){const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);return 12*(+m[3]+1)+NI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
@@ -294,7 +301,7 @@ function mixFor(seedNum){
   if(r()<.45)v.piano=vol(30,55);
   if(r()<.3){v.noise=vol(20,40);o.noise=pick(SM.noise.o)[0]}
   const bg=main==='waves'?'sea':main==='stream'?'forest':pick(['night','glass','glass','forest','attic']);
-  return {v,o,o2,piece:Math.floor(r()*PIECES.length),bg};
+  return {v,o,o2,piece:Math.floor(r()*NP),bg};
 }
 const mixLabel=m=>S.filter(s=>m.v[s.id]>0&&s.id!=='piano').map(s=>s.o&&m.o[s.id]?SM[s.id].o.find(x=>x[0]===m.o[s.id])[1]:s.nm).join(', ');
 
@@ -314,7 +321,7 @@ function renderDetail(){const s=SM[st.sel[st.tab]];if(!s){$('detail').innerHTML=
   $('detail').innerHTML=`<div class="dh"><b>${s.nm}</b><small>${ds}</small><button class="onoff${on?' on':''}" data-id="${s.id}">${on?'켜짐':'꺼짐'}</button></div>
    <input type="range" id="dv" min="0" max="100" value="${on?st.v[s.id]:(last[s.id]||50)}" aria-label="${s.nm} 볼륨">
    ${s.o?optRow(s.id,'o',s.o,st.o[s.id]):''}${s.o2?optRow(s.id,'o2',s.o2,st.o2[s.id]):''}${MS.RECS[s.id]&&ch0(s.id)?optRow(s.id,'rk',[['rec','실제 녹음 소리'],['syn','만든 소리']],st.rk[s.id]):''}
-   ${s.id==='piano'?optRow('piano','pm',[['seq','순서대로'],['one','한 곡 반복'],['shuf','무작위']],st.pm)+'<div class="sub">악기</div>'+optRow('piano','ins',[['auto','곡에 맞게'],...Object.entries(MS.INS).map(([k,v])=>[k,v.ko])],st.ins)+'<div class="sub">곡 고르기</div>'+optRow('piano','pcat',PCATS,st.pcat)+`<div class="hs wrapc plist">${PIECES.map((p,i)=>st.pcat==='all'||p.c===st.pcat?`<button class="opt pc" data-i="${i}" aria-pressed="${i===st.piece}">${i+1}. ${esc(pLabel(p))}</button>`:'').join('')}</div><div class="sub">명곡은 저작권이 끝난 곡을 간단히 편곡했어요. 잔잔한 음악과 잠잘 때 음악은 Claude가 새로 만든 곡이에요.</div>`:''}`;
+   ${s.id==='piano'?optRow('piano','pm',[['seq','순서대로'],['one','한 곡 반복'],['shuf','무작위']],st.pm)+'<div class="sub">악기</div>'+optRow('piano','ins',[['auto','곡에 맞게'],...Object.entries(MS.INS).map(([k,v])=>[k,v.ko])],st.ins)+'<div class="sub">곡 고르기</div>'+optRow('piano','pcat',PCATS,st.pcat)+`<div class="hs wrapc plist">${PIECES.map((p,i)=>!isSea(p)&&(st.pcat==='all'||p.c===st.pcat)?`<button class="opt pc" data-i="${i}" aria-pressed="${i===st.piece}">${i+1}. ${esc(pLabel(p))}</button>`:'').join('')}</div><div class="sub">명곡은 저작권이 끝난 곡을 간단히 편곡했어요. 잔잔한 음악과 잠잘 때 음악은 Claude가 새로 만든 곡이에요.</div>`:''}`;
   const r=$('dv');r.style.setProperty('--p',r.value+'%');
   r.oninput=e=>{st.v[s.id]=+e.target.value;r.style.setProperty('--p',r.value+'%');const b=$('detail').querySelector('.onoff');b.classList.toggle('on',st.v[s.id]>0);b.textContent=st.v[s.id]>0?'켜짐':'꺼짐';renderPets();light()};
   }
@@ -376,7 +383,7 @@ document.addEventListener('click',e=>{
     if(!(st.v[id]>0))turnOn(id);else if(sel){last[id]=st.v[id];st.v[id]=0}
     st.sel[st.tab]=id;renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
   if((b=q('.onoff'))){const id=b.dataset.id;if(st.v[id]>0){last[id]=st.v[id];st.v[id]=0}else turnOn(id);renderGrid();renderDetail();renderPets();light();if(st.v[id]>0&&!playing)start();return}
-  if((b=q('.pc'))){st.piece=+b.dataset.i;turnOn('piano');if(ac)loadPiece(ch.piano,st.piece,ac.currentTime+.4);renderGrid();renderDetail();light();if(!playing)start();return}
+  if((b=q('.pc'))){st.piece=+b.dataset.i;pickF=true;turnOn('piano');if(ac)loadPiece(ch.piano,st.piece,ac.currentTime+.4,true);renderGrid();renderDetail();light();if(!playing)start();return}
   if((b=q('[data-k]'))){const id=b.dataset.id,k=b.dataset.k;if(k==='dev'){st.dev=b.dataset.v;save();renderMine();return}if(k==='alw'){st.alarm.what=b.dataset.v;save();renderMine();return}
     if(k==='alc'){const m=+b.dataset.v;if(m){st.alarm.at=Date.now()+m*60000;alarmArm();preroll(st.alarm.at);toast(`${m>=60?(m/60|0)+'시간 '+(m%60?m%60+'분 ':''):m+'분 '}뒤에 소리가 시작돼요`)}else{st.alarm.at=0;if(holdAt&&playing)stop();if(!playing&&!alarmWait())keepAwake(false);toast('카운트다운을 취소했어요')}save();renderMine();alLeft();return}
     if(k==='pm'||k==='ins'||k==='pcat'){st[k]=b.dataset.v;if(k==='ins'&&ch.piano&&ch.piano.P)preIns(ch.piano.P)}else{st[k][id]=b.dataset.v;turnOn(id)}
@@ -669,7 +676,8 @@ function setOpt(id){const c=ch[id];if(!c)return;if(MS.RECS[id])MS.recSelect(ac,i
 const tb=(b,spb)=>spb*(b+.21*(1-Math.cos(b/7)));
 function insOf(e){return st.ins!=='auto'&&MS.INS[st.ins]?st.ins:(e.ins||'piano')}
 function preIns(P){const u=new Set();P.ev.forEach(e=>u.add(insOf(e)));u.forEach(x=>MS.loadIns(ac,x))}
-function loadPiece(c,i,t0){const P=compile(PIECES[i]);preIns(P);c.P=P;c.i=0;c.t0=t0;c.spb=60/P.bpm;c.end=t0+tb(P.len,c.spb)+4;c.off=false;st.piece=i;
+let pickF=false;
+function loadPiece(c,i,t0,force){const ev=EVT();if(!force){if(ev&&!inEv(PIECES[i],ev))i=pickEv(ev,i);else if(!ev&&isSea(PIECES[i]))i=0}const P=compile(PIECES[i]);preIns(P);c.P=P;c.i=0;c.t0=t0;c.spb=60/P.bpm;c.end=t0+tb(P.len,c.spb)+4;c.off=false;st.piece=i;
   if(st.tab==='calm'&&st.sel.calm==='piano')renderDetail();light()}
 function pnote(c,t,m,dur,v){
   const f=440*2**((m-69)/12),out=gain(1),lp=filt('lowpass',Math.min(9000,f*(3+v*9)),.4);chain(lp,out,pan(Math.max(-.6,Math.min(.6,(m-62)/40))),c.bus);
@@ -678,11 +686,11 @@ function pnote(c,t,m,dur,v){
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v*.32,t+.005);g.gain.setTargetAtTime(0,t+.005,tau/Math.pow(n,.7));chain(o,g,lp);o.start(t);o.stop(end)});
   out.gain.setValueAtTime(1,t+dur);out.gain.setTargetAtTime(0,t+dur,.35)}
 function pianoTick(c,now,ah){
-  if(!c.P){loadPiece(c,st.piece,now+.5);return}
+  if(!c.P){loadPiece(c,st.piece,now+.5,pickF);pickF=false;return}
   if(c.off){const e=c.P.ev[c.i];c.t0=now+.4-tb(e?e.t:0,c.spb);c.end=c.t0+tb(c.P.len,c.spb)+4;c.off=false}
   while(c.i<c.P.ev.length){const e=c.P.ev[c.i],t=c.t0+tb(e.t,c.spb)+e.k*.022+R(-.012,.012);if(t>ah)break;
     if(t>now-.05){const du=tb(e.t+e.d*c.P.hold,c.spb)-tb(e.t,c.spb),vv=e.v*R(.85,1.1);if(!MS.play(ac,c.bus,insOf(e),t,e.m,du,vv))pnote(c,t,e.m,du,vv)}c.i++}
-  if(c.i>=c.P.ev.length&&now>c.end){const L=PIECES.map((p,i)=>i).filter(i=>st.pcat==='all'||PIECES[i].c===st.pcat),n=L.length,pos=Math.max(0,L.indexOf(st.piece));
+  if(c.i>=c.P.ev.length&&now>c.end){const ev=EVT();if(ev){loadPiece(c,pickEv(ev,st.piece),now+.3);return}const L=PIECES.map((p,i)=>i).filter(i=>!isSea(PIECES[i])&&(st.pcat==='all'||PIECES[i].c===st.pcat)),n=L.length,pos=Math.max(0,L.indexOf(st.piece));
     const nx=st.pm==='one'||!n?st.piece:st.pm==='shuf'?L[(pos+1+Math.floor(Math.random()*Math.max(1,n-1)))%n]:L[(pos+1)%n];loadPiece(c,nx,now+.3)}}
 
 function scheduler(){
@@ -897,6 +905,9 @@ const ro=new ResizeObserver(()=>{size();if(still)frame()});ro.observe(cv);
 
 /* boot */
 if(st.auto&&st.day!==String(todayKey())){const first=!st.day;st.day=String(todayKey());if(!first){const m=mixFor(todayKey());st.v={...m.v};Object.assign(st.o,m.o);Object.assign(st.o2,m.o2);st.piece=m.piece;st.bg=m.bg;setTimeout(()=>toast('오늘의 조합으로 바뀌었어요'),600)}}
+{const ev=EVT();if(!ev&&isSea(PIECES[st.piece]))st.piece=0;
+ if(ev){const k=ev+todayKey();if(st.evK!==k){st.evK=k;if(ev&&!inEv(PIECES[st.piece],ev))st.piece=pickEv(ev,-1);if(!(st.v.piano>0))st.v.piano=S.some(s=>s.g==='water'&&st.v[s.id]>0)?1:30;
+  setTimeout(()=>toast(ev==='xmas'?'🎄 12월에는 잔잔한 캐롤이 흘러요':'🎂 오늘은 생일 축하 노래가 흘러요'),3200)}}}
 st.v=bal(st.v);save();
 if(String(st.bg).startsWith('rain')&&!RBG.some(b=>b[0]===st.bg))st.bg='glass';
 if(st.bgDaily&&st.bgDay!==String(todayKey())){st.bgDay=String(todayKey());const pool=RBG.filter(b=>b[0]!==st.bg);st.bg=pool[Math.floor(Math.random()*pool.length)][0];save()}
