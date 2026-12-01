@@ -364,6 +364,9 @@ function renderMine(){const m=mixFor(todayKey());
    <div class="today" style="font-size:13px">${st.mix?'유튜브 같은 앱을 켜도 물소리가 같이 나와요. 휴대폰에 따라 앱을 내렸을 때 소리가 멈추면 이 설정을 꺼 주세요.':'꺼 두면 다른 앱이 소리를 내는 동안 물소리가 잠시 멈추고, 이 앱으로 돌아오면 다시 나와요.'}</div>`}
    <h3>듣는 동안 시간 따라 소리 바꾸기</h3><div class="hs wrapc">${FLOWS.map(f=>`<button class="opt" data-flow="${f[0]}" aria-pressed="${st.flow===f[0]}">${f[1]}</button>`).join('')}</div>
    <div class="today">${st.flow==='night'?'빗소리와 피아노로 시작해 15분마다 더 낮고 잔잔한 소리로 넘어가요.':st.flow?st.flow+'분마다 새로운 조합으로 천천히 바뀌어요.':'지금은 고른 소리 그대로 계속 들려요.'}</div>
+   <h3>🌅 아침 알람 전에 소리 끄기</h3>
+   <div class="row"><input type="time" id="wk-time" value="${esc((st.wake||{}).time||'07:00')}" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 10px"><button class="${st.wake&&st.wake.on?'big':'ghost'}" id="wk-on">${st.wake&&st.wake.on?'켜짐 · 끄기':'켜기'}</button></div>
+   <div class="today" style="font-size:13px">${st.wake&&st.wake.on?`휴대폰 알람 시각(${esc(st.wake.time)})이 되기 전에 물소리가 천천히 작아지다 꺼져요. 알람이 조용한 방에서 또렷하게 들려요.`:'휴대폰 알람 시각을 넣고 켜 두면, 알람 직전에 물소리가 천천히 꺼져서 알람이 잘 들려요.'} 아이폰 알람 크기는 설정 → 사운드와 햅틱의 '벨소리 및 알림' 크기를 따라가요.</div>
    <h3>⏰ 예약 시작</h3>
    <div class="row"><input type="time" id="al-time" value="${esc(st.alarm.time)}" style="height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 10px"><button class="${st.alarm.on?'big':'ghost'}" id="al-on">${st.alarm.on?'예약 켜짐 · 끄기':'예약 켜기'}</button></div>
    ${optRow('al','dev',[['ios','🍎 아이폰'],['android','🤖 안드로이드']],devNow())}
@@ -380,6 +383,8 @@ function renderMine(){const m=mixFor(todayKey());
    <h3>추천 조합</h3><div class="hs wrapc">${PRE.map((p,i)=>`<button class="opt" data-pre="${i}">${p.nm}</button>`).join('')}</div><div class="today" style="margin-top:14px;font-size:12px">소리 출처: 피아노 Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · 그 밖의 악기 FluidR3 GM (MIT) · 빗소리·물소리 녹음 sounds-for-focus 모음 (MIT)</div>`;
   $('m-auto').onchange=e=>{st.auto=e.target.checked;save()};
   if($('m-mix'))$('m-mix').onchange=e=>{st.mix=e.target.checked;save();if(playing){unlock();revive()}else setSession();renderMine();toast(st.mix?'다른 앱 소리와 함께 들려요':'원래대로 이 앱 소리만 들려요')};
+  $('wk-time').onchange=e=>{st.wake={...(st.wake||{}),time:e.target.value||'07:00'};save();if(playing)armTimer();renderMine()};
+  $('wk-on').onclick=()=>{st.wake={time:'07:00',...(st.wake||{})};st.wake.on=!st.wake.on;save();if(playing)armTimer();renderMine();toast(st.wake.on?`${st.wake.time} 알람 전에 물소리가 꺼져요`:'아침에 저절로 끄지 않아요')};
   $('al-time').onchange=e=>{st.alarm.time=e.target.value||'22:30';st.alarm.fired='';save();if(st.alarm.on){toast(`${st.alarm.time}에 시작할게요`);renderMine()}};
   $('al-phone').onclick=showGuide;
   $('al-on').onclick=()=>{st.alarm.on=!st.alarm.on;st.alarm.fired='';save();if(st.alarm.on){alarmArm();const d=nextDue();if(d-Date.now()<3*3600000)preroll(d);toast(`${st.alarm.time}에 소리가 시작돼요. 다른 앱을 써도 괜찮아요`)}else{if(!playing)keepAwake(false);toast('예약을 껐어요')}renderMine()}}
@@ -439,7 +444,7 @@ document.addEventListener('click',e=>{
 $('mvol').oninput=e=>{st.mv=+e.target.value;light()};
 $('timer').onclick=()=>{st.t=TIM[(TIM.indexOf(st.t)+1)%TIM.length];if(playing)armTimer();light();toast(st.t?`${st.t}분 뒤에 소리가 꺼져요`:'타이머 없이 계속 재생해요')};
 $('dimset').onclick=()=>{st.dim=DIMS[(DIMS.indexOf(st.dim)+1)%DIMS.length];light();poke();toast(st.dim?`손대지 않으면 ${st.dim>=60?'1시간':st.dim+'분'} 뒤 화면이 까맣게 돼요`:'화면을 어둡게 하지 않아요')};
-function timerLabel(){const el=$('timer');$('play').style.setProperty('--tp',playing&&endAt?Math.max(0,(endAt-Date.now())/(st.t*60000))*100:0);if(playing&&endAt){const l=Math.max(0,endAt-Date.now()),m=Math.floor(l/60000),s=Math.floor(l/1000)%60;el.textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`}else el.textContent=st.t?`⏱ ${st.t}분`:'⏱ 계속'}
+function timerLabel(){const el=$('timer');$('play').style.setProperty('--tp',playing&&endAt?Math.max(0,(endAt-Date.now())/(endTot||st.t*60000||1))*100:0);if(playing&&endAt){const l=Math.max(0,endAt-Date.now()),m=Math.floor(l/60000),s=Math.floor(l/1000)%60;el.textContent=m>=100?`⏱ ${Math.floor(m/60)}시간 ${m%60}분`:`⏱ ${m}:${String(s).padStart(2,'0')}`}else el.textContent=st.t?`⏱ ${st.t}분`:'⏱ 계속'}
 
 /* time-based automatic change */
 let flowStart=Date.now(),flowLast=Date.now(),flowStage=-1;
@@ -738,7 +743,10 @@ function apply(){
   S.forEach(s=>{const v=((st.v[s.id]||0)/100)**1.6,r=MS.REC[s.id],rec=r&&r.ready&&st.rk[s.id]==='rec';
     ch[s.id].out.gain.setTargetAtTime(rec?0:v,now,rec?1.2:applyTC);if(r)r.g.gain.setTargetAtTime(rec?v*r.gain*RECT:0,now,rec?1.2:.5)});
 }
-function armTimer(){endAt=st.t?Date.now()+st.t*60000:0;if(ac){fade.gain.cancelScheduledValues(ac.currentTime);fade.gain.setValueAtTime(1,ac.currentTime)}}
+/* morning off: fade out and stop just before the phone alarm, so the alarm is easy to hear */
+function wakeAt(){const W=st.wake;if(!W||!W.on)return 0;const [h,m]=(W.time||'07:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(+d-30000<=Date.now())d.setDate(d.getDate()+1);return +d-30000}
+let endTot=0;
+function armTimer(){endAt=st.t?Date.now()+st.t*60000:0;const w=wakeAt();if(w&&(!endAt||w<endAt))endAt=w;endTot=endAt?endAt-Date.now():0;if(ac){fade.gain.cancelScheduledValues(ac.currentTime);fade.gain.setValueAtTime(1,ac.currentTime)}}
 let unlockEl=null;
 function silentWav(sec){const sr=8000,n=Math.round(sr*(sec||.5)),b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
