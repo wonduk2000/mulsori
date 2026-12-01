@@ -816,7 +816,9 @@ function timerTick(){
 }
 $('play').onclick=()=>playing?stop():start();
 /* keep playing when other apps or videos take the sound: resume as soon as the phone allows */
-function revive(){if(!(playing||alarmWait())||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(unlockEl&&unlockEl.paused&&!mixOn()){const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}}
+/* only take the sound back while this app is on screen: retaking it in the background
+   silenced the phone's morning alarm (the alarm app stops when another app grabs the sound) */
+function revive(){if(!(playing||alarmWait())||!ac||document.hidden)return;if(ac.state!=='running')ac.resume().catch(()=>{});if(unlockEl&&unlockEl.paused&&!mixOn()){const p=unlockEl.play();if(p&&p.catch)p.catch(()=>{})}}
 setInterval(revive,1500);
 ['visibilitychange','focus','pageshow','pointerdown','touchend'].forEach(ev=>(ev==='visibilitychange'?document:window).addEventListener(ev,()=>{revive();if(!document.hidden&&playing)keepAwake(true)},{passive:true}));
 const _build=build;build=function(){_build();ac.onstatechange=()=>{if(playing&&ac.state!=='running')setTimeout(revive,300)}};
