@@ -708,7 +708,7 @@ function build(){
   MS.recSetup(ac,master);
   S.forEach(s=>setOpt(s.id));
 }
-function setOpt(id){const c=ch[id];if(!c)return;if(MS.RECS[id])MS.recSelect(ac,id,st.o[id]||'_');if(c.set)c.set(st.o[id]);if(c.setF)c.setF(st.o2[id])}
+function setOpt(id){const c=ch[id];if(!c)return;if(MS.RECS[id])MS.recSelect(ac,id,st.o[id]||'_',applyTC>1?8:4);if(c.set)c.set(st.o[id]);if(c.setF)c.setF(st.o2[id])}
 
 /* piano */
 const tb=(b,spb)=>spb*(b+.21*(1-Math.cos(b/7)));
@@ -741,7 +741,7 @@ function apply(){
   if(!ac)return;const now=ac.currentTime;
   if(playing&&holdAt&&now<holdAt+60)holdGain();else{holdAt=0;const g=master.gain,cv=g.value;g.cancelScheduledValues(now);g.setValueAtTime(cv,now);g.setTargetAtTime(playing?(st.mv/100)**2*.9:0,now,.3)}
   S.forEach(s=>{const v=((st.v[s.id]||0)/100)**1.6,r=MS.REC[s.id],rec=r&&r.ready&&st.rk[s.id]==='rec';
-    ch[s.id].out.gain.setTargetAtTime(rec?0:v,now,rec?1.2:applyTC);if(r)r.g.gain.setTargetAtTime(rec?v*r.gain*RECT:0,now,rec?1.2:.5)});
+    ch[s.id].out.gain.setTargetAtTime(rec?0:v,now,rec?1.2:applyTC);if(r)r.g.gain.setTargetAtTime(rec?v*r.gain*RECT:0,now,rec?Math.max(1.2,applyTC):.5)});
 }
 /* morning off: fade out and stop just before the phone alarm, so the alarm is easy to hear */
 function wakeAt(){const W=st.wake;if(!W||!W.on)return 0;const [h,m]=(W.time||'07:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(+d-30000<=Date.now())d.setDate(d.getDate()+1);return +d-30000}

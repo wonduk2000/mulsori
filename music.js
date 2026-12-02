@@ -221,16 +221,23 @@ const RECS={rain:{calm:'light-rain',drizzle:['light-rain',2600,.7],window:'rain-
 const RB={},RL={};
 function recBuf(ac,name){if(RB[name])return RB[name];if(RL[name])return null;RL[name]=fetch(BASE+'snd/rec/'+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(b=>{RB[name]=b}).catch(()=>{RL[name]=null});return null}
 const REC={};
-function recSetup(ac,dest){for(const id in RECS){const g=ac.createGain();g.gain.value=0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.connect(g);g.connect(dest);REC[id]={g,lp,name:null,gain:1,next:0,srcs:[],ready:false}}}
-function recSelect(ac,id,opt){const R=REC[id];if(!R)return;let e=RECS[id][opt]||RECS[id]._||Object.values(RECS[id])[0];if(typeof e==='string')e=[e,0,1];
-  const [name,lp,gm]=e;R.gain=gm;R.lp.frequency.setTargetAtTime(lp||20000,ac.currentTime,.3);if(R.name===name)return;
-  R.name=name;R.srcs.forEach(s=>{try{s.g.gain.setTargetAtTime(0,ac.currentTime,.6);s.s.stop(ac.currentTime+3)}catch(x){}});R.srcs=[];R.next=0;recBuf(ac,name)}
+/* equal-power fade curves: two different/unaligned recordings crossfaded this way keep a steady loudness (no dip) */
+const CV={};function curve(up){const k=up?'u':'d';if(!CV[k]){const n=128,a=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1);a[i]=up?Math.sin(x*Math.PI/2):Math.cos(x*Math.PI/2)}CV[k]=a}return CV[k]}
+function recSetup(ac,dest){for(const id in RECS){const g=ac.createGain();g.gain.value=0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;lp.connect(g);g.connect(dest);REC[id]={g,lp,name:null,cur:null,gain:1,next:0,srcs:[],ready:false,sw:4}}}
+/* choosing another recording: keep the old one playing until the new one is loaded, then crossfade */
+function recSelect(ac,id,opt,fade){const R=REC[id];if(!R)return;let e=RECS[id][opt]||RECS[id]._||Object.values(RECS[id])[0];if(typeof e==='string')e=[e,0,1];
+  const [name,lp,gm]=e;R.gain=gm;R.lp.frequency.setTargetAtTime(lp||20000,ac.currentTime,fade&&fade>4?2.5:1.2);if(R.name===name)return;
+  R.name=name;R.sw=fade||4;recBuf(ac,name)}
 function recTick(ac,id,on){const R=REC[id];if(!R)return false;if(!on||!R.name){R.ready=false;return false}
-  const b=RB[R.name];if(!b){recBuf(ac,R.name);R.ready=false;return false}
-  const now=ac.currentTime,xf=Math.min(3,b.duration/4);if(!R.next||R.next<now-1)R.next=now+.05;
-  while(R.next<now+4){const t=R.next,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.connect(g);g.connect(R.lp);
-    const first=!R.srcs.length;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(first?1.2:xf));g.gain.setValueAtTime(1,t+b.duration-xf);g.gain.linearRampToValueAtTime(0,t+b.duration);
-    s.start(t);s.stop(t+b.duration+.05);R.srcs.push({s,g,end:t+b.duration});R.next=t+b.duration-xf}
+  const now=ac.currentTime;let b=RB[R.name];if(!b)recBuf(ac,R.name);
+  if(b&&R.cur!==R.name){const live=R.srcs.filter(x=>x.end>now+.2);
+    if(live.length){const t=now+.1,d=R.sw;live.forEach(x=>{try{x.w.gain.setValueCurveAtTime(curve(false),t,d);x.s.stop(t+d+.1)}catch(e){}});R.fadeIn=d;R.next=t}else{R.fadeIn=0;R.next=0}
+    R.srcs=[];R.cur=R.name}
+  b=R.cur&&RB[R.cur];if(!b){R.ready=false;return false}
+  const xf=Math.min(4,b.duration/4);if(!R.next||R.next<now-1){R.next=now+.05;R.fadeIn=R.fadeIn||1.5}
+  while(R.next<now+4){const t=R.next,s=ac.createBufferSource(),g=ac.createGain(),w=ac.createGain();s.buffer=b;s.connect(g);g.connect(w);w.connect(R.lp);
+    const fi=Math.min(R.fadeIn||xf,b.duration-xf-.1);R.fadeIn=0;g.gain.setValueCurveAtTime(curve(true),t,fi);g.gain.setValueCurveAtTime(curve(false),t+b.duration-xf,xf);
+    s.start(t);s.stop(t+b.duration+.05);R.srcs.push({s,g,w,end:t+b.duration});R.next=t+b.duration-xf}
   R.srcs=R.srcs.filter(x=>x.end>now);R.ready=true;return true}
 
 window.MS={INS,loadIns,play,CLASSIC,GEN,XMAS,BDAY,recSetup,recSelect,recTick,REC,RECS,KO};
